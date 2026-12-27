@@ -1,0 +1,9 @@
+/* FxSimpleColorCorrector */
+"FxSimpleColorCorrector::Name" = "Einfache Farbkorrektur";
+"FxSimpleColorCorrector::Description" = "Multipliziert das Bild mit einer Farbe aus einem Farbkreis";
+"FxSimpleColorCorrector::HueSaturation" = "Farbton/Sättigung";
+"FxSimpleColorCorrector::Value" = "Helligkeit";
+"FxSimpleColorCorrector::ShowWindow" = "Fenster öffnen";
+"FxSimpleColorCorrector::NextInstance" = "Nächste Instanz";
+"FxSimpleColorCorrector::PreviousInstance" = "Vorherige Instanz";
+"FxSimpleColorCorrector::CloseWindow" = "Fenster schließen";

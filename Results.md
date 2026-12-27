@@ -1,0 +1,85 @@
+# Results
+
+Each example of `FxGrip-Examples` is ported twice. The adapter port keeps the FxGrip model. The native port is written for OpenFX. Resolve's samples are native only. A port that needs a workaround adds a line to [Gaps.md](Gaps.md).
+
+- **Mini host**: the tests render the port in OfxGrip's headless host. A pass is no proof of a live host.
+- **Resolve**: a session ran the port in DaVinci Resolve 21.1.1 on the Mac, on the pages named. [In Resolve](#in-resolve) tells what was checked.
+- **Same picture**: the largest difference between the two ports, over every depth, whole and tiled, at full and at half resolution.
+
+| Example | Adapter | Native | Mini host | Same picture | Resolve | Gaps |
+| --- | --- | --- | --- | --- | --- | --- |
+| FxBrightness | Done | Done | Pass on the CPU, Metal, and OpenCL | 0 | Pass on Fusion, Edit, and Color | 2, 3, 4 |
+| Fx3DBox | Done | Done | Pass on the CPU, Metal, and OpenCL | 0 | Pass on Fusion and Color | 30 |
+| FxBrightnessAnalysis | Done | Done | Pass on the CPU, Metal, and OpenCL | 0 | Pass on Fusion and Color | 16, 17, 36 |
+| FxDynamicRegistration | Done | Done | Pass on the CPU, Metal, and OpenCL | 0 | Pass on Fusion and Color | 12, 15, 18, 38 |
+| FxGradientCheckerboard | Done | Done | Pass on the CPU, Metal, and OpenCL | 0 | Pass on Fusion and Color | 5, 7, 12, 13, 14, 35 |
+| FxPictureInPicture | Done | Done | Pass on the CPU, Metal, and OpenCL | 0 | Pass on Fusion, Edit, and Color | 3, 8 |
+| FxShape | Done | Done | Pass on the CPU, Metal, and OpenCL | 0 | Pass on Fusion and Color | 8, 15 |
+| FxSimpleColorCorrector | Done | Done | Pass on the CPU, Metal, and OpenCL | 0 | Pass on Fusion and Color | 22 to 26, 29 |
+| FxTemporalBlur | Done | Done | Pass on the CPU, Metal, and OpenCL | 0 | Pass on Fusion and Color | 3, 8 |
+| FxTimeCodeGenerator | Done | Done | Pass on the CPU, Metal, and OpenCL | 0 | Pass on Fusion, Edit, and Color | 19, 20, 21, 27, 37, 39, 40 |
+| Resolve: Gain | None | Done | Pass on the CPU, Metal, and OpenCL | | Pass on Fusion and Color | 3, 8 |
+| Resolve: DissolveTransition | None | Done | Pass on the CPU, Metal, and OpenCL | | Pass on Fusion and Edit | |
+| Resolve: TemporalBlur | None | Done | Pass on the CPU, Metal, and OpenCL | | Pass on Fusion and Color | 3, 8 |
+| Resolve: RandomFrameAccess | None | Done | Pass on the CPU, Metal, and OpenCL | | Pass on Fusion and Color | 3, 8 |
+| Features: Product | None | Done | Pass on the CPU | | Pass on Fusion, Edit, and Color | 28, 41 |
+| Features: Bounce | None | Done | Pass on the CPU | | Pass on Fusion and Color | 31 |
+| Features: Trail | None | Done | Pass on the CPU | | Pass on Fusion and Color | |
+| Features: Grade | Done | None | Pass on the CPU, Metal, and OpenCL | | Pass on Fusion and Color | 35 |
+| Features: Cutout | Done | None | Pass on the CPU | | Pass on Fusion and Color | 32 |
+| Features: Follow | Done | None | Pass on the CPU, with the Mac's Vision | | Pass on Fusion and Color | 36 |
+| Features: Remote | Done | None | Pass on the CPU | | Pass on Fusion and Color | |
+
+[Features.md](Features.md) names the example that proves each part of OfxGrip.
+
+The nine bundles in `Native` pass their mini host tests. In DaVinci Resolve 21.1.1 on the Mac, each matched the values it computes on Fusion clips, on 2026-12-26. Snow was compared by eye. Soft Focus and Light Leak then showed gaps 9 and 10. Wipe also wipes between two clips on the Edit page. On the Color page, every effect of the nine except Wipe matches as well, on 2026-12-27. Resolve does not offer a transition for a node.
+
+## In Resolve
+
+The run of 2026-12-26 used DaVinci Resolve 21.1.1 free on the Mac.
+
+- **Pictures**: 39 Fusion clips, one or more for each port, match the frames the mini host renders. FxBrightnessAnalysis differs by at most 0.0019 after its analysis.
+- **Edit page**: FxBrightness (adapter) as a filter, Time Code Generator (adapter) as a generator, and Dissolve and Wipe between two clips.
+- **Color page**: 30 ports sit on the nodes of 30 clips. Each picture matches the mini host's within 0.0019. 18 of them were compared again with other values, within 0.0014. Resolve shows the untouched source where an effect's alpha is below 1, and the comparison allows for that.
+- **Color page, controls**: the handles of Follow and Cutout write the place of the drop, and one Undo takes back Follow's. Start Analysis and Track run from the Settings panel. An edit in the window of Grade or FxSimpleColorCorrector draws the thumbnail at once, and the viewer follows when the playhead moves.
+- **Color page, reopen**: after a save, a quit, and a restart, 28 of 29 stills are the same to the byte. The other is Grade, which was fixed in between, and it matches its saved levels within 0.0014. RandomFrameAccess was compared through a render, because Resolve cannot export its still.
+- **Color page, second pass** (2026-12-27): 16 more clips carry the eight filters and two generators of `Native`, both ports of Fx3DBox and FxGradientCheckerboard, and both Time Code Generators. Each matches the mini host's picture within 0.0014 with default values, and 11 of them match with changed ones. Soft Focus was compared through a render, because its model takes longer than the ten seconds that Resolve's still export waits.
+- **Color page, generators**: Resolve offers a generator for a node only if it declares the General context. The native archetype declares it. The adapter ports of the three generators add it with `extraContexts`.
+- **Color page, second inputs**: Resolve gives the node a second input pair. FxPictureInPicture, the image well of FxBrightnessAnalysis, and the Time Code Image Well read a connected node, in both ports, within 0.0014.
+- **Color page, Grade**: the Faded preset and a curve drawn in the window match the mini host within 0.0012. Resolve's Undo skips the edit made in the window, and the edit stays.
+- **Color page, transparency**: with "OFX Alpha > Use For Mixing" off in the node's menu, Cutout shows only the shape on black. Its earlier comparison could not show the shape, because the source filled the parts that were cut.
+- **Color page, second reopen**: after a save, a quit, and a restart, 44 of 44 stills are the same to the byte. The renders of RandomFrameAccess and Soft Focus match too.
+- **Windows**: the color wheel, the gradient editor, and the levels and curves editors open. An edit draws at once. Undo takes back a gradient or curve edit in one step, and the gradient editor follows it. Saved gradients and curves return after a reopen.
+- **Analysis**: the Inspector's Start Analysis and Track buttons run over the whole clip. The track returns after a reopen.
+- **Keyframes**: the presets of FxDynamicRegistration set the right keys in 160 of 160 changes.
+- **Bounce**: the bake is saved when the node is edited after a render. Resolve does not ask for it at a plain save on the Fusion page.
+
+- **Image wells on the Edit page** (2026-12-27): Resolve's Inspector offers no input for a second clip on the Edit page, so an image well stays empty there. FxPictureInPicture then shows its source. The Time Code Image Well drew black in place of the footage, which was gap 40. Both ports now show the footage with the time code, and each picture matches the mini host's within 0.0013.
+- **FxShape outside its source** (2026-12-27): with the source cropped to its middle, the output grows to the full frame, and both shapes draw past the source. The two ports are the same to the byte.
+- **German names** (2026-12-27): with OfxGrip set to German through `OFXGRIP_LANGUAGE`, both FxSimpleColorCorrector ports show "Farbton/Sättigung" and "Fenster öffnen" with every letter right. English returns at the next normal start. The effect's name in the library stays the same, because the ports state it.
+- **Credits** (2026-12-27): the text opens in a window of Resolve on the Edit and Color pages. A second pick in a row opened nothing, which was gap 41, and now opens the window again. The Fusion page shows no message of any plug-in. The text is in the plug-in's log there.
+- **Remote's channel** (2026-12-27): a tint sent to every instance and a tint sent to one instance both arrive at the next change of the node, once each. The status text names the companion, and the picture follows. The tint returns after a restart.
+- **Follow's Track from a script** (2026-12-27): the hang is Resolve's (Q-RESOLVE-050). Resolve locks up when a script presses the button while the timeline still renders the node. After the render, the scripted press tracks all 120 frames.
+
+Not checked: any run on Windows, and FxBrightnessAnalysis on the Edit page.
+
+## Differences a port chooses
+
+- **FxBrightness**: Final Cut Pro gives the effect linear light. An OpenFX host gives the frames of its timeline. Both ports declare color management, and convert to linear light and back once the color space is known. The host names it, or the user picks it in the Color Space menu. With Automatic on a host that names none, the slider multiplies the encoded values.
+- **Fx3DBox**: Final Cut Pro places the box in its own 3D space. OpenFX has none, so both ports add OfxGrip's camera controls. The box faces the camera at first.
+- **FxBrightnessAnalysis**: the analysis averages the stored values on the CPU, so there is no menu for the GPU. The image well is the clip `Image_Well`.
+- **FxDynamicRegistration**: OpenFX has no divider in a menu and no easing for a keyframe, so both are left out. The two scale effects read a clear edge pixel in another way than FxGrip's.
+- **FxGradientCheckerboard**: the native port has size controls, and a rule in place of the selector. OpenFX hosts have no gradient control, so both ports add an Edit Gradient button that opens an editor in the plug-in's window. The window works in Resolve.
+- **FxShape**: the circle and the rectangle have soft edges.
+- **FxSimpleColorCorrector**: OpenFX has no place for a view among a host's controls, so the color wheel is in the plug-in's window. The names come from a string table in English and German.
+- **FxTimeCodeGenerator**: OpenFX states no start timecode and no drop-frame counting, so the count starts at the effect. The text is drawn at full resolution and sampled.
+- **Resolve: Gain**: the sample also turns the channel sliders off when the clip has no alpha. The port takes RGBA clips only, so its rule reads the checkbox alone.
+- **Resolve: DissolveTransition**: the sample weighs each color by its alpha a second time. The port dissolves the frames as the host gives them.
+
+## Run the ports
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DEXAMPLES_BUILD_PORTS=ON
+cmake --build build --target ports_tests
+build/Tests/ports_tests
+```

@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.24)
+project(OfxGripExamples VERSION 0.1.0 LANGUAGES C CXX)
+if(APPLE)
+  # ofxgrip_add_plugin compiles OfxGrip's Mac classes into each bundle.
+  enable_language(OBJCXX)
+  if(NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "13.5" CACHE STRING "Minimum macOS version" FORCE)
+  endif()
+endif()
+
+set(OFXGRIP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../OfxGrip" CACHE PATH "A checkout of OfxGrip")
+option(EXAMPLES_BUILD_TESTS "Build the test program" ON)
+option(EXAMPLES_BUILD_PORTS "Build the ports of the FxGrip and the DaVinci Resolve examples, and the feature examples" ON)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+set(OFXGRIP_BUILD_TESTS OFF)
+set(OFXGRIP_BUILD_PLUGINS OFF)
+set(OFXGRIP_BUILD_MINIHOST ${EXAMPLES_BUILD_TESTS})
+add_subdirectory("${OFXGRIP_DIR}" OfxGrip EXCLUDE_FROM_ALL)
+
+add_subdirectory(Native)
+if(EXAMPLES_BUILD_PORTS)
+  add_subdirectory(FxGrip)
+  add_subdirectory(Resolve)
+  add_subdirectory(Features)
+endif()
+
+if(EXAMPLES_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(Tests)
+endif()

@@ -1,0 +1,9 @@
+/* FxSimpleColorCorrector */
+"FxSimpleColorCorrector::Name" = "FxSimpleColorCorrector";
+"FxSimpleColorCorrector::Description" = "Multiplies the image by a color picked on a color wheel";
+"FxSimpleColorCorrector::HueSaturation" = "Hue/Saturation";
+"FxSimpleColorCorrector::Value" = "Value";
+"FxSimpleColorCorrector::ShowWindow" = "Show Window";
+"FxSimpleColorCorrector::NextInstance" = "Next Instance";
+"FxSimpleColorCorrector::PreviousInstance" = "Previous Instance";
+"FxSimpleColorCorrector::CloseWindow" = "Close Window";

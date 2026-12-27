@@ -61,7 +61,16 @@ The run of 2026-12-26 used DaVinci Resolve 21.1.1 free on the Mac.
 - **Remote's channel** (2026-12-27): a tint sent to every instance and a tint sent to one instance both arrive at the next change of the node, once each. The status text names the companion, and the picture follows. The tint returns after a restart.
 - **Follow's Track from a script** (2026-12-27): the hang is Resolve's (Q-RESOLVE-050). Resolve locks up when a script presses the button while the timeline still renders the node. After the render, the scripted press tracks all 120 frames.
 
-Not checked: any run on Windows, and FxBrightnessAnalysis on the Edit page.
+Not checked: Resolve on Windows, and FxBrightnessAnalysis on the Edit page.
+
+## On Windows
+
+Reported on 2026-12-27 by the session on the Windows machine (MSVC 19.44, RTX 5070 Ti), with OfxGrip `378cb6b`.
+
+- All bundles build without a compiler warning. The 51 tests that Windows has pass in the mini host, in a build without OpenCL and in one with it. Two faults in the test code were fixed first.
+- With OpenCL, the ports of the FxGrip examples, Resolve's samples, and Grade render on the graphics card.
+- Follow builds, but its test needs the Mac's Vision and does not run.
+- No example renders CUDA frames, because the kernels have no `.ptx` (gap 6).
 
 ## Differences a port chooses
 

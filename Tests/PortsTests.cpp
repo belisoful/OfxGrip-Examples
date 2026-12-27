@@ -46,12 +46,21 @@ std::vector<std::string> sharedControls(const Port& port)
 	return lines;
 }
 
-void setFolder(const char* name, const std::string& path)
+void setVariable(const char* name, const std::string& value)
 {
 #if defined(_WIN32)
-	_putenv_s(name, path.c_str());
+	_putenv_s(name, value.c_str());
 #else
-	setenv(name, path.c_str(), 1);
+	setenv(name, value.c_str(), 1);
+#endif
+}
+
+void clearVariable(const char* name)
+{
+#if defined(_WIN32)
+	_putenv_s(name, "");
+#else
+	unsetenv(name);
 #endif
 }
 
@@ -433,7 +442,12 @@ TEST(FxDynamicRegistration, TheSecondEffectOfTheBundleScalesAboutTheCenter)
 				results[p] = port->render(request);
 				ASSERT_TRUE(results[p].ok());
 				count.add(results[p]);
+#if defined(__APPLE__)
 				EXPECT_EQ(results[p].gpu, request.gpu);
+#else
+				// Metal, and OpenCL in a build without it, render on the CPU.
+				EXPECT_EQ(results[p].gpu, results[0].gpu);
+#endif
 				for (int y = 0; y < height; ++y) {
 					for (int x = 0; x < width; ++x) {
 						const double u = 0.5 + ((x + 0.5) / width - 0.5) / factor;
@@ -687,9 +701,9 @@ TEST(FxTimeCodeGenerator, TheImageWellsPictureTakesTheSizeOfTheSource)
 
 int main(int argc, char** argv)
 {
-	setFolder("OFXGRIP_LOG_DIR", EXAMPLES_TEST_ROOT "/logs");
-	setFolder("OFXGRIP_SUPPORT_DIR", EXAMPLES_TEST_ROOT "/support");
-	setFolder("OFXGRIP_CACHE_DIR", EXAMPLES_TEST_ROOT "/cache");
+	setVariable("OFXGRIP_LOG_DIR", EXAMPLES_TEST_ROOT "/logs");
+	setVariable("OFXGRIP_SUPPORT_DIR", EXAMPLES_TEST_ROOT "/support");
+	setVariable("OFXGRIP_CACHE_DIR", EXAMPLES_TEST_ROOT "/cache");
 	::testing::InitGoogleTest(&argc, argv);
 	return RUN_ALL_TESTS();
 }
@@ -702,8 +716,8 @@ using color_corrector::HueSaturationWheel;
 /*! Bundles read the language when they load. */
 class Language {
 public:
-	explicit Language(const char* language) { setenv("OFXGRIP_LANGUAGE", language, 1); }
-	~Language() { unsetenv("OFXGRIP_LANGUAGE"); }
+	explicit Language(const char* language) { setVariable("OFXGRIP_LANGUAGE", language); }
+	~Language() { clearVariable("OFXGRIP_LANGUAGE"); }
 	Language(const Language&) = delete;
 	Language& operator=(const Language&) = delete;
 };

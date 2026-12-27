@@ -70,7 +70,7 @@ Reported on 2026-12-27 by the session on the Windows machine (MSVC 19.44, RTX 50
 - All bundles build without a compiler warning. The 51 tests that Windows has pass in the mini host, in a build without OpenCL and in one with it. Two faults in the test code were fixed first.
 - With OpenCL, the ports of the FxGrip examples, Resolve's samples, and Grade render on the graphics card.
 - Follow builds, but its test needs the Mac's Vision and does not run.
-- No example renders CUDA frames, because the kernels have no `.ptx` (gap 6).
+- With CUDA, every kernel renders on the graphics card and matches the CPU. The largest difference is 0.000054, in Simple Scale, whose limit is 0.0003. This was a one-time check with a changed mini host. The tests in this repository do not ask for CUDA frames.
 
 ## Differences a port chooses
 

@@ -57,7 +57,7 @@ The files `slangc` generates are beside the kernel, so a build does not need it.
 ../OfxGrip/scripts/ofxgrip-slang.sh --entry vignette --targets metal,cpp,cuda,spirv Native/Vignette/VignetteKernel.slang
 ```
 
-A CUDA render also needs `VignetteKernel.ptx`, which NVIDIA's `nvcc` makes (`--nvcc`).
+A CUDA render uses `VignetteKernel.ptx`, which is also beside the kernel. After a change, make it again with NVIDIA's `nvcc` 12.8 (`--nvcc`). A newer `nvcc` writes files that older drivers refuse.
 
 `<kernel>.cl` is the kernel in OpenCL C, written by hand. Change it with the `.slang`. An effect whose kernels all have one renders OpenCL frames.
 

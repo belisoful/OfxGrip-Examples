@@ -73,6 +73,7 @@ public:
 	{
 		options.metalRenderSupported = true;
 		options.openCLRenderSupported = true;
+		options.cudaRenderSupported = true;
 		const Error e = bundle_.open(bundle);
 		EXPECT_TRUE(e.ok()) << e.describe();
 		host_ = std::make_unique<MiniHost>(options);
@@ -96,7 +97,7 @@ public:
 	/*! Checks the CPU's frame, and the frame of each GPU the effect renders on. */
 	void onEveryApi(const std::function<void(const RenderResult&)>& check, RenderRequest request = {}) const
 	{
-		for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL}) {
+		for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL, GpuApi::Cuda}) {
 			request.gpu = api;
 			const RenderResult result = instance_->render(request);
 			ASSERT_TRUE(result.ok()) << toString(api);

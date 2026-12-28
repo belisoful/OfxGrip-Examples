@@ -49,7 +49,7 @@ The run of 2026-12-26 used DaVinci Resolve 21.1.1 free on the Mac.
 - **Color page, Grade**: the Faded preset and a curve drawn in the window match the mini host within 0.0012. Resolve's Undo skips the edit made in the window, and the edit stays.
 - **Color page, transparency**: with "OFX Alpha > Use For Mixing" off in the node's menu, Cutout shows only the shape on black. Its earlier comparison could not show the shape, because the source filled the parts that were cut.
 - **Color page, second reopen**: after a save, a quit, and a restart, 44 of 44 stills are the same to the byte. The renders of RandomFrameAccess and Soft Focus match too.
-- **Windows**: the color wheel, the gradient editor, and the levels and curves editors open. An edit draws at once. Undo takes back a gradient or curve edit in one step, and the gradient editor follows it. Saved gradients and curves return after a reopen.
+- **Editor windows**: the color wheel, the gradient editor, and the levels and curves editors open. An edit draws at once. Undo takes back a gradient or curve edit in one step, and the gradient editor follows it. Saved gradients and curves return after a reopen.
 - **Analysis**: the Inspector's Start Analysis and Track buttons run over the whole clip. The track returns after a reopen.
 - **Keyframes**: the presets of FxDynamicRegistration set the right keys in 160 of 160 changes.
 - **Bounce**: the bake is saved when the node is edited after a render. Resolve does not ask for it at a plain save on the Fusion page.
@@ -61,7 +61,7 @@ The run of 2026-12-26 used DaVinci Resolve 21.1.1 free on the Mac.
 - **Remote's channel** (2026-12-27): a tint sent to every instance and a tint sent to one instance both arrive at the next change of the node, once each. The status text names the companion, and the picture follows. The tint returns after a restart.
 - **Follow's Track from a script** (2026-12-27): the hang is Resolve's (Q-RESOLVE-050). Resolve locks up when a script presses the button while the timeline still renders the node. After the render, the scripted press tracks all 120 frames.
 
-Not checked: Resolve on Windows, and FxBrightnessAnalysis on the Edit page.
+Not checked: FxBrightnessAnalysis on the Edit page. [On Windows](#on-windows) tells what was checked there.
 
 ## On Windows
 
@@ -70,7 +70,22 @@ Reported on 2026-12-27 by the session on the Windows machine (MSVC 19.44, RTX 50
 - All bundles build without a compiler warning. The 51 tests that Windows has pass in the mini host, in a build without OpenCL and in one with it. Two faults in the test code were fixed first.
 - With OpenCL, the ports of the FxGrip examples, Resolve's samples, and Grade render on the graphics card.
 - Follow builds, but its test needs the Mac's Vision and does not run.
-- With CUDA, every kernel renders on the graphics card and matches the CPU. The largest difference is 0.000054, in Simple Scale, whose limit is 0.0003. This was a one-time check with a changed mini host. The tests in this repository do not ask for CUDA frames.
+- With CUDA, every kernel renders on the graphics card and matches the CPU. The largest difference is 0.000054, in Simple Scale, whose limit is 0.0003. The tests ask for CUDA frames since then, and on a machine with an NVIDIA card a float frame that comes from the CPU instead fails them. They pass with the OfxGrip commit that [README.md](README.md) names.
+
+### In Resolve on Windows
+
+Reported on 2026-12-27 by the same session: DaVinci Resolve 21.2.0 free, Windows 10, OfxGrip `629851f`.
+
+- **Every effect**: Resolve lists all 48 effects of the 40 bundles. Each rendered at 1920x1080 on a Fusion clip, without an error or a warning in its log. The source was a plain Background. Speed changes nothing on it.
+- **CUDA**: 35 effects render on the graphics card, 3 of them only once a setting changes their picture. Twelve render on the CPU, because they have no kernel: Clouds, Cutout, Exposure, Follow, Light Leak, Product, Ramp, Remote, Soft Focus, Trail, Vector Scale, and Wipe.
+- **FxSimpleColorCorrector**: the color wheel opens in both ports. In the adapter port a drag changes the picture, the Close button closes the window, and Undo brings the color back.
+- **FxGradientCheckerboard**: Edit Gradient is enabled once Use Gradient for Color 2 is on, and opens in both ports. In the adapter port an edit changes the picture.
+- **Grade**: the levels and curves editors open, an edit draws at once, and the edits return after a save and a restart.
+- **FxTimeCodeGenerator**: at frame 119 of a 24 fps timeline both generators draw 00:00:04:23. The adapter filter at 29.97 fps draws 00:00:04;28.
+- **Product**: on the Edit page, Credits opens its message twice in a row.
+- **German names**: both FxSimpleColorCorrector ports show their names with every letter right.
+
+Not checked on Windows: the pixels of each picture against the mini host's, an edit in the windows of the native ports, the time code in the native filter, the Color page, the other effects on the Edit page, real footage, playback speed, and Remote with a companion.
 
 ## Differences a port chooses
 

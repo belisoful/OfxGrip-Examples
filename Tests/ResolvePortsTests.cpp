@@ -40,17 +40,18 @@ float distance(const RenderResult& result, const Color& wanted)
 	return most;
 }
 
-/*! Renders frame 10 on the CPU, Metal, and OpenCL, where the port serves them. */
+/*! Renders frame 10 on the CPU, Metal, OpenCL, and CUDA, where the port serves them. */
 void onEveryApi(Instance& instance, const std::function<void(const RenderResult&)>& check, Time time = 10)
 {
 	ApiCount count;
-	for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL}) {
+	for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL, GpuApi::Cuda}) {
 		RenderRequest request;
 		request.gpu = api;
 		request.time = time;
 		SCOPED_TRACE(std::string(toString(api)));
 		const RenderResult result = instance.render(request);
 		count.add(result);
+		expectCuda(request, result);
 		check(result);
 	}
 }

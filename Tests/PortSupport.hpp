@@ -4,6 +4,7 @@
 #pragma once
 
 #include <ofxgrip/minihost/BundleLoader.hpp>
+#include <ofxgrip/minihost/CudaDevice.hpp>
 #include <ofxgrip/minihost/MiniHost.hpp>
 
 #include "ofxImageEffect.h"
@@ -75,6 +76,7 @@ public:
 	{
 		options.metalRenderSupported = true;
 		options.openCLRenderSupported = true;
+		options.cudaRenderSupported = true;
 		const Error e = bundle_.open(bundle);
 		EXPECT_TRUE(e.ok()) << e.describe();
 		host_ = std::make_unique<MiniHost>(options);
@@ -151,7 +153,7 @@ inline float difference(const RenderResult& a, const RenderResult& b)
 /*! Calls `check` for each API both ports render on, for each depth, whole and in tiles, at full and at half resolution. */
 inline void onEveryPath(const std::vector<BitDepth>& depths, const std::function<void(const RenderRequest&)>& check)
 {
-	for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL}) {
+	for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL, GpuApi::Cuda}) {
 		for (const BitDepth depth : depths) {
 			for (const int tile : {0, 16}) {
 				for (const double scale : {1.0, 0.5}) {
@@ -188,6 +190,16 @@ private:
 	std::map<GpuApi, int> frames_;
 };
 
+/*! Expects a float frame a test asked of CUDA to come from it, on a machine whose driver takes the
+    kernels' PTX. Without this check a kernel with a missing or refused PTX would pass on the CPU. */
+inline void expectCuda(const RenderRequest& request, const RenderResult& result)
+{
+	static const bool card = cuda::CudaDriver::system() != nullptr && cuda::CudaDriver::system()->version() >= 12080 && CudaDevice::systemDefault() != nullptr;
+	if (card && request.gpu == GpuApi::Cuda && request.depth == BitDepth::Float && !result.wasIdentity) {
+		EXPECT_EQ(result.gpu, GpuApi::Cuda);
+	}
+}
+
 /*! Renders one request on both ports, and expects the same pixels from the same API. */
 inline RenderResult sameOnBoth(const Port& adapter, const Port& native, const RenderRequest& request, ApiCount& count)
 {
@@ -197,6 +209,7 @@ inline RenderResult sameOnBoth(const Port& adapter, const Port& native, const Re
 	EXPECT_TRUE(n.ok());
 	EXPECT_EQ(a.gpu, n.gpu);
 	EXPECT_EQ(difference(a, n), 0);
+	expectCuda(request, n);
 	count.add(n);
 	return n;
 }

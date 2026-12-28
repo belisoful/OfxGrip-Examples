@@ -38,7 +38,7 @@ The parts of OfxGrip an author uses, and the examples that prove each in the min
 | Part | Example |
 | --- | --- |
 | One source on the CPU, Metal, and OpenCL | FxBrightness |
-| CUDA frames | Every kernel has a `.ptx`. A one-time check on Windows passed, and no test here repeats it |
+| CUDA frames | Every kernel has a `.ptx`. The tests render each on CUDA where the machine has an NVIDIA card |
 | Values the effect computes | Resolve's Gain, Fx3DBox |
 | Other frames of the source | FxTemporalBlur, Resolve's TemporalBlur |
 | A second image, placed | FxPictureInPicture |

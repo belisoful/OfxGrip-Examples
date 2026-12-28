@@ -184,11 +184,13 @@ TEST(Grade, ThePresetAndTheLevelsChangeEveryApisFrame)
 {
 	const Port effect(BUNDLE_GRADE, kOfxImageEffectContextFilter, square());
 	const auto check = [&](Color expected) {
-		for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL}) {
+		for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL, GpuApi::Cuda}) {
 			RenderRequest request;
 			request.gpu = api;
 			SCOPED_TRACE(std::string(toString(api)));
-			expectColor(effect->render(request), 5, 5, expected, 2e-3f);
+			const RenderResult result = effect->render(request);
+			expectCuda(request, result);
+			expectColor(result, 5, 5, expected, 2e-3f);
 		}
 	};
 	effect->setInput("Source", flat({0.5f, 0.25f, 0.75f, 1}));

@@ -120,7 +120,7 @@ TEST(FxBrightness, BothPortsMultiplyLinearLightOnceTheColorSpaceIsKnown)
 	adapter->setParam(kAdapterColorSpace, {1});
 	native->setParam(kNativeColorSpace, {1});
 	ApiCount count;
-	for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL}) {
+	for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL, GpuApi::Cuda}) {
 		RenderRequest request;
 		request.gpu = api;
 		request.depth = BitDepth::Float;
@@ -409,8 +409,11 @@ TEST(FxDynamicRegistration, APresetAnimatesTheBrightnessOverTheClip)
 		for (std::size_t i = 0; i < 3; ++i) {
 			RenderRequest request;
 			request.time = 24.0 * static_cast<double>(i);
-			const RenderResult n = sameOnBoth(adapter, native, request, count);
-			EXPECT_NEAR(value(n.image, 40, 20, 0), value(*source, 40, 20, 0) * brightness[step][i], 1e-4);
+			for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL, GpuApi::Cuda}) {
+				request.gpu = api;
+				const RenderResult n = sameOnBoth(adapter, native, request, count);
+				EXPECT_NEAR(value(n.image, 40, 20, 0), value(*source, 40, 20, 0) * brightness[step][i], 1e-4);
+			}
 		}
 	}
 }
@@ -442,11 +445,13 @@ TEST(FxDynamicRegistration, TheSecondEffectOfTheBundleScalesAboutTheCenter)
 				results[p] = port->render(request);
 				ASSERT_TRUE(results[p].ok());
 				count.add(results[p]);
-#if defined(__APPLE__)
-				EXPECT_EQ(results[p].gpu, request.gpu);
-#else
-				// Metal, and OpenCL in a build without it, render on the CPU.
+				// An API this machine or this build lacks renders on the CPU.
 				EXPECT_EQ(results[p].gpu, results[0].gpu);
+				expectCuda(request, results[p]);
+#if defined(__APPLE__)
+				if (request.gpu != GpuApi::Cuda) {
+					EXPECT_EQ(results[p].gpu, request.gpu);
+				}
 #endif
 				for (int y = 0; y < height; ++y) {
 					for (int x = 0; x < width; ++x) {
@@ -501,7 +506,7 @@ TEST(FxBrightnessAnalysis, EveryFrameGetsTheBrightnessTheUserPicks)
 			EXPECT_EQ((*port)->instanceChanged("Start_Analysis"), kOfxStatOK);
 			EXPECT_FALSE((*port)->progressUpdates().empty());
 		}
-		for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL}) {
+		for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL, GpuApi::Cuda}) {
 			// The first frame is black, and stays so.
 			EXPECT_NEAR(brightness(0, api).g, 0, 1e-5);
 			for (int time = 1; time <= 4; ++time) {
@@ -569,7 +574,7 @@ TEST(Generators, DrawTheSameInTheGeneralContext)
 		const Port generator(bundle, kOfxImageEffectContextGenerator, project());
 		const Port general(bundle, kOfxImageEffectContextGeneral, project());
 		EXPECT_EQ(generator.controls(), general.controls());
-		for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL}) {
+		for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL, GpuApi::Cuda}) {
 			RenderRequest request;
 			request.gpu = api;
 			request.time = 10;
@@ -646,7 +651,7 @@ TEST(FxTimeCodeGenerator, TheFilterCountsTheFootageAtTheRateTheUserPicks)
 			EXPECT_EQ((*port)->regionOfDefinition(30, {1, 1}, region), kOfxStatOK);
 			EXPECT_EQ(region, (RectD{0, 0, kWidth, kHeight}));
 		}
-		for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL}) {
+		for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL, GpuApi::Cuda}) {
 			RenderRequest request;
 			request.time = 30;
 			request.gpu = api;
@@ -868,7 +873,7 @@ TEST(Fx3DBox, BothPortsShowTheFacesTheCameraSees)
 			(*port)->setParam("cameraPosition", place);
 			(*port)->setParam("cameraTarget", {0, 0, -0.1});
 		}
-		for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL}) {
+		for (const GpuApi api : {GpuApi::None, GpuApi::Metal, GpuApi::OpenCL, GpuApi::Cuda}) {
 			RenderRequest request;
 			request.gpu = api;
 			request.renderScale = {0.1, 0.1};

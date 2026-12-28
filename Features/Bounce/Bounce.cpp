@@ -8,7 +8,9 @@
 #include <ofxgrip/ofx/effect/Registration.hpp>
 #include <ofxgrip/ofx/features/PhysicsBake.hpp>
 
+#include <bit>
 #include <cmath>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -51,12 +53,17 @@ private:
 		const float bounce = static_cast<float>(bounce_.in(snapshot));
 		const float rate = snapshot.info().frameRate > 0 ? static_cast<float>(snapshot.info().frameRate) : 24.0f;
 		SimulationStore& store = bake_->store();
-		store.invalidateIfSignatureChanged(std::to_string(gravity) + " " + std::to_string(bounce) + " " + std::to_string(rate));
+		// The exact values name the simulation, so a step of an earlier one never shows.
+		std::string simulation;
+		for (const float value : {gravity, bounce, rate}) {
+			simulation += std::to_string(std::bit_cast<std::uint32_t>(value)) + " ";
+		}
+		store.invalidateIfSignatureChanged(simulation);
 
 		long known = step;
-		std::optional<BodyTransforms> found = store.transformsAt(known);
+		std::optional<BodyTransforms> found = store.transformsAt(known, simulation);
 		while (!found && known > 0) {
-			found = store.transformsAt(--known);
+			found = store.transformsAt(--known, simulation);
 		}
 		Float3 state{0, 0.5f, 0};
 		if (found && found->contains(kPlace) && found->contains(kSpeed)) {
@@ -69,7 +76,7 @@ private:
 				state.y = kFloor + kSize / 2;
 				state.z *= -bounce;
 			}
-			store.setTransforms(at, {{kPlace, Float4x4::translation({0, state.y, 0})}, {kSpeed, Float4x4::translation({0, state.z, 0})}});
+			store.setTransforms(at, {{kPlace, Float4x4::translation({0, state.y, 0})}, {kSpeed, Float4x4::translation({0, state.z, 0})}}, simulation);
 		}
 		return state.y;
 	}

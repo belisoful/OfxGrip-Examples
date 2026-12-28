@@ -143,6 +143,13 @@ TEST(Bounce, FramesInAnyOrderShowOneFall)
 	EXPECT_GT(difference(frames[0], frames[3]), 0.5f) << "the square moves";
 }
 
+TEST(Bounce, TellsTheHostThatItMoves)
+{
+	const Port effect(BUNDLE_BOUNCE, kOfxImageEffectContextFilter, square());
+	ASSERT_EQ(effect->clipPreferences(), kOfxStatOK);
+	EXPECT_TRUE(effect->frameVarying());
+}
+
 TEST(Bounce, EveryApiDrawsTheCpusFrame)
 {
 	const Port effect(BUNDLE_BOUNCE, kOfxImageEffectContextFilter, square());

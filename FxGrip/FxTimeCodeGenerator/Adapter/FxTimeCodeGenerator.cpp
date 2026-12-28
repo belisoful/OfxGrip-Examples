@@ -25,6 +25,7 @@ EffectManifest manifest(const std::string& id, const std::string& uuid, const st
 	m.identity.description = "Shows a time code";
 	m.version = Version{1, 0, 0};
 	m.capabilities.depths = {BitDepth::UInt8, BitDepth::UInt16, BitDepth::Half, BitDepth::Float};
+	m.capabilities.frameVarying = true;
 	return m;
 }
 

@@ -35,7 +35,7 @@ The backends in Models are small functions in place of a model, so the example n
 ## Requirements
 
 - CMake 3.24 or later, Ninja, and a C++20 compiler
-- A checkout of OfxGrip next to this folder, or `-DOFXGRIP_DIR=/path/to/OfxGrip`. It needs commit `f1ca092` of `main` or a later one
+- A checkout of OfxGrip next to this folder, or `-DOFXGRIP_DIR=/path/to/OfxGrip`. It needs commit `d390d19` of `main` or a later one
 
 ## Build and test
 

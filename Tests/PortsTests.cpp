@@ -594,6 +594,18 @@ TEST(FxTimeCodeGenerator, TheTextTheEffectDrawsIsNoInput)
 	}
 }
 
+TEST(FxTimeCodeGenerator, EveryEffectTellsTheHostThatItsTextChanges)
+{
+	for (const char* bundle : {BUNDLE_FXTIMECODEGENERATORADAPTER, BUNDLE_FXTIMECODEGENERATORNATIVE}) {
+		for (const int index : {0, 1, 2}) {
+			SCOPED_TRACE(std::string(bundle) + " " + std::to_string(index));
+			const Port port(bundle, index == 0 ? kOfxImageEffectContextGenerator : kOfxImageEffectContextFilter, project(), HostOptions::spec(), index);
+			ASSERT_EQ(port->clipPreferences(), kOfxStatOK);
+			EXPECT_TRUE(port->frameVarying());
+		}
+	}
+}
+
 TEST(FxTimeCodeGenerator, TheGeneratorDrawsTheBoxOfTheTimelinesTimeCode)
 {
 	const std::optional<ImageBuffer> text = letters("00:00:01:06");

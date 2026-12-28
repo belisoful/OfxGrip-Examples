@@ -31,6 +31,7 @@ void configureShared(EffectDescriptor& effect, const char* label)
 	effect.label = label;
 	effect.grouping = "OfxGrip Examples/FxGrip";
 	effect.description = "Shows a time code";
+	effect.frameVarying = true;
 	effect.depths = {BitDepth::UInt8, BitDepth::UInt16, BitDepth::Half, BitDepth::Float};
 }
 

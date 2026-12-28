@@ -262,6 +262,13 @@ TEST(Models, LightLeakShowsItsClipOnceItIsMade)
 	EXPECT_GT(value(effect->render(at(47)).image, 62, 10, 0), 0.9f);
 }
 
+TEST(Snow, TellsTheHostThatItMoves)
+{
+	const Example effect(BUNDLE_SNOW, kOfxImageEffectContextFilter);
+	ASSERT_EQ(effect->clipPreferences(), kOfxStatOK);
+	EXPECT_TRUE(effect->frameVarying());
+}
+
 TEST(Snow, FallsInFrontOfTheSource)
 {
 	const Example effect(BUNDLE_SNOW, kOfxImageEffectContextFilter);

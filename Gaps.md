@@ -14,7 +14,7 @@ What the ports showed OfxGrip to lack. A gap closes when OfxGrip has the feature
 | 8 | A kernel could not read the source at another time, place a second image, or take a value the effect computes | FxTemporalBlur, FxPictureInPicture, Resolve's Gain | Filled by the session that brings FxGrip's features to OfxGrip: `frames`, `placements`, and `values` in a kernel's metadata |
 | 9 | The memory cache of `InferencePass` ignores the source pixels, so an inference effect can show the picture of an earlier source | Soft Focus, live in Resolve | Filled on `main` by another session |
 | 10 | `InferenceClip` does not save the clip it makes, so a sequence effect draws its source once a project is opened again | Light Leak, live in Resolve | Filled on `main` by another session |
-| 11 | Snow's particles are plain white squares in Resolve | Snow, live in Resolve | Open: the scene kernel draws squares only. A new shape changes the kernel, whose CUDA build the Windows machine makes |
+| 11 | Snow's particles are plain white squares in Resolve | Snow, live in Resolve | Filled: a particle is a square, a disc, or a soft disc (`ParticleShape`). Snow draws soft discs |
 | 12 | A native kernel effect ignored the rules `visibleWhen` and `enabledWhen` | FxGradientCheckerboard | Filled |
 | 13 | A `selector` on a parameter other than a button did nothing | FxGradientCheckerboard | Filled: `Effect::setChangeAction` |
 | 14 | A native generator with a kernel got no GPU frames | FxGradientCheckerboard | Filled |
@@ -37,7 +37,7 @@ What the ports showed OfxGrip to lack. A gap closes when OfxGrip has the feature
 | 31 | The physics bake of a render was not saved, unless something else changed the instance | Bounce | Filled: the feature asks the host to save. Resolve's Fusion page answers at the next edit of the node |
 | 32 | A path had no text form for its parameter | Cutout | Filled: `PathData::toText` |
 | 33 | Linux had no text renderer (`TextImage`) | FxTimeCodeGenerator | Filled on `main` by another session |
-| 34 | The scene kernel has no OpenCL build, so a 3D effect renders OpenCL frames on the CPU | Bounce | Open |
+| 34 | The scene kernel has no OpenCL build, so a 3D effect renders OpenCL frames on the CPU | Bounce | Filled: the kernel has one, and a 3D effect declares OpenCL |
 | 35 | A window's write outside an edit scope was refused without a message, and `Value::toString` puts quotes around text, so a saved gradient or curve did not read back | FxGradientCheckerboard and Grade, live in Resolve | Filled: the log tells of the refusal, and `Value::toText` gives the plain text |
 | 36 | Resolve's Fusion page states a clip range of 0 to 0, so an analysis covered one frame | FxBrightnessAnalysis and Follow, live in Resolve | Filled: the clip takes the effect's time bounds |
 | 37 | An image a kernel effect computes was also declared as an input of the host | FxTimeCodeGenerator, live in Resolve | Filled |

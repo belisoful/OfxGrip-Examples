@@ -3,8 +3,8 @@
 // Snow: particles that fall in front of the source, in three dimensions.
 //
 // Shows `SpaceImageEffect`. The base adds a camera and lights, draws the source as a plane at the
-// origin, and draws the particles on the CPU, Metal, or CUDA. The snow is the same for a frame in any
-// render order, because it follows from the setup and the time alone.
+// origin, and draws the particles on the CPU, Metal, CUDA, or OpenCL. The snow is the same for a frame in
+// any render order, because it follows from the setup and the time alone.
 #include <ofxgrip/ofx/archetypes/SpaceImageEffect.hpp>
 #include <ofxgrip/ofx/effect/Registration.hpp>
 
@@ -43,6 +43,7 @@ protected:
 		snow.emitterExtent = {1.2f, 0, 0.4f};
 		snow.size = static_cast<float>(size_.in(snapshot));
 		snow.sizeVariation = snow.size * 0.5f;
+		snow.shape = ParticleShape::Soft;
 		snow.seed = static_cast<std::uint32_t>(seed_.in(snapshot));
 		stage().emitter().appendSpritesAt(setup, SpaceStage::seconds(snapshot), Float4x4::translation({0, 0.7f, 0.5f}), out);
 		return Error::none();

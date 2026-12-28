@@ -143,6 +143,24 @@ TEST(Bounce, FramesInAnyOrderShowOneFall)
 	EXPECT_GT(difference(frames[0], frames[3]), 0.5f) << "the square moves";
 }
 
+TEST(Bounce, EveryApiDrawsTheCpusFrame)
+{
+	const Port effect(BUNDLE_BOUNCE, kOfxImageEffectContextFilter, square());
+	effect->setInput("Source", flat({0, 0, 0.5f, 1}));
+	const RenderResult cpu = effect->render(at(10));
+	ApiCount count;
+	for (const GpuApi api : {GpuApi::Metal, GpuApi::OpenCL, GpuApi::Cuda}) {
+		RenderRequest request = at(10);
+		request.gpu = api;
+		SCOPED_TRACE(std::string(toString(api)));
+		const RenderResult result = effect->render(request);
+		ASSERT_TRUE(result.ok());
+		expectCuda(request, result);
+		count.add(result);
+		EXPECT_LE(difference(cpu, result), 1e-3f);
+	}
+}
+
 TEST(Bounce, TheProjectKeepsTheSteps)
 {
 	const Project project = square();

@@ -280,6 +280,20 @@ TEST(Snow, FallsInFrontOfTheSource)
 	effect->setParam("flakes", {200});
 	effect->setParam("size", {0.08});
 	effect.onEveryApi([&](const RenderResult& r) { EXPECT_GT(lit(r), 50); });
+
+	// A large flake fades from its center, so few of its pixels are full.
+	effect->setParam("flakes", {1});
+	effect->setParam("size", {0.8});
+	effect.onEveryApi([&](const RenderResult& r) {
+		int full = 0;
+		for (int y = 0; y < kHeight; ++y) {
+			for (int x = 0; x < kWidth; ++x) {
+				full += value(r.image, x, y, 0) > 0.95f ? 1 : 0;
+			}
+		}
+		EXPECT_GT(lit(r), 100);
+		EXPECT_LT(full, lit(r) / 3);
+	});
 }
 
 TEST(VectorScale, ScalesTheVectorsAndNotTheColor)

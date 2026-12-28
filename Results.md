@@ -23,7 +23,7 @@ Each example of `FxGrip-Examples` is ported twice. The adapter port keeps the Fx
 | Resolve: TemporalBlur | None | Done | Pass on the CPU, Metal, and OpenCL | | Pass on Fusion and Color | 3, 8 |
 | Resolve: RandomFrameAccess | None | Done | Pass on the CPU, Metal, and OpenCL | | Pass on Fusion and Color | 3, 8 |
 | Features: Product | None | Done | Pass on the CPU | | Pass on Fusion, Edit, and Color | 28, 41 |
-| Features: Bounce | None | Done | Pass on the CPU | | Pass on Fusion and Color | 31 |
+| Features: Bounce | None | Done | Pass on the CPU, Metal, and OpenCL | | Pass on Fusion and Color | 31 |
 | Features: Trail | None | Done | Pass on the CPU | | Pass on Fusion and Color | |
 | Features: Grade | Done | None | Pass on the CPU, Metal, and OpenCL | | Pass on Fusion and Color | 35 |
 | Features: Cutout | Done | None | Pass on the CPU | | Pass on Fusion and Color | 32 |
@@ -32,7 +32,7 @@ Each example of `FxGrip-Examples` is ported twice. The adapter port keeps the Fx
 
 [Features.md](Features.md) names the example that proves each part of OfxGrip.
 
-The nine bundles in `Native` pass their mini host tests. In DaVinci Resolve 21.1.1 on the Mac, each matched the values it computes on Fusion clips, on 2026-12-26. Snow was compared by eye. Soft Focus and Light Leak then showed gaps 9 and 10. Wipe also wipes between two clips on the Edit page. On the Color page, every effect of the nine except Wipe matches as well, on 2026-12-27. Resolve does not offer a transition for a node.
+The nine bundles in `Native` pass their mini host tests. In DaVinci Resolve 21.1.1 on the Mac, each matched the values it computes on Fusion clips, on 2026-12-26. Snow was compared by eye. Its flakes were squares then, and are soft discs since 2026-12-27. Soft Focus and Light Leak then showed gaps 9 and 10. Wipe also wipes between two clips on the Edit page. On the Color page, every effect of the nine except Wipe matches as well, on 2026-12-27. Resolve does not offer a transition for a node.
 
 ## In Resolve
 
@@ -61,7 +61,7 @@ The run of 2026-12-26 used DaVinci Resolve 21.1.1 free on the Mac.
 - **Remote's channel** (2026-12-27): a tint sent to every instance and a tint sent to one instance both arrive at the next change of the node, once each. The status text names the companion, and the picture follows. The tint returns after a restart.
 - **Follow's Track from a script** (2026-12-27): the hang is Resolve's (Q-RESOLVE-050). Resolve locks up when a script presses the button while the timeline still renders the node. After the render, the scripted press tracks all 120 frames.
 
-Not checked: FxBrightnessAnalysis on the Edit page. [On Windows](#on-windows) tells what was checked there.
+Not checked: FxBrightnessAnalysis on the Edit page, and the soft flakes of Snow. [On Windows](#on-windows) tells what was checked there.
 
 ## On Windows
 
@@ -71,6 +71,7 @@ Reported on 2026-12-27 by the session on the Windows machine (MSVC 19.44, RTX 50
 - With OpenCL, the ports of the FxGrip examples, Resolve's samples, and Grade render on the graphics card.
 - Follow builds, but its test needs the Mac's Vision and does not run.
 - With CUDA, every kernel renders on the graphics card and matches the CPU. The largest difference is 0.000054, in Simple Scale, whose limit is 0.0003. The tests ask for CUDA frames since then, and on a machine with an NVIDIA card a float frame that comes from the CPU instead fails them. They pass with the OfxGrip commit that [README.md](README.md) names.
+- Bounce and Snow render on the graphics card with CUDA and with OpenCL. Bounce gives the CPU's frame, and Snow differs by at most 0.0000002.
 
 ### In Resolve on Windows
 

@@ -2,7 +2,7 @@
 
 The parts of OfxGrip an author uses, and the examples that prove each in the mini host. The list follows `Docs/Parity.md` and the public headers of OfxGrip. [Results.md](Results.md) says what ran in a live host.
 
-`FxGrip/` names stand for both ports.
+`FxGrip/` names stand for both ports. Each example of `AEGrip` also runs on the AEGrip adapter.
 
 ## Base classes
 
@@ -19,9 +19,10 @@ The parts of OfxGrip an author uses, and the examples that prove each in the min
 | `KernelTransitionEffect` | None. OfxGrip's own tests cover it |
 | `InferenceImageEffect`, `InferenceImageGenerator`, `InferenceSequenceEffect` | Models |
 | `SpaceImageEffect` | Snow, Bounce |
-| The adapter's `Effect` | Cutout, Follow, Remote |
-| The adapter's `KernelEffect` | Every adapter port, Grade |
-| The adapter's `SpaceEffect` and inference effects | None. They share `SpaceStage`, `InferencePass`, and `InferenceClip` with the native classes |
+| The FxGrip adapter's `Effect` | Cutout, Follow, Remote |
+| The FxGrip adapter's `KernelEffect` | Every adapter port in `FxGrip`, Grade |
+| The AEGrip adapter's `Effect` | All of `AEGrip/*/*/Adapter`. Skeleton is the smallest |
+| The FxGrip adapter's `SpaceEffect` and inference effects | None. They share `SpaceStage`, `InferencePass`, and `InferenceClip` with the native classes |
 
 ## Blocks
 
@@ -32,6 +33,12 @@ The parts of OfxGrip an author uses, and the examples that prove each in the min
 | `ColorSpaceMenu`, color management | FxBrightness |
 | `FontMenu` | FxTimeCodeGenerator, whose kernel declares a font |
 | `TransformParameters` | Move |
+| `ActionMenu` | `AEGrip/OfxGrip/Grade` |
+| `Channel` | `AEGrip/OfxGrip/Remote` |
+| `TrackerPass` | `AEGrip/OfxGrip/Follow` |
+| `InstanceValue` | `AEGrip/Adobe/PathMaster` |
+| `SchemaRenames::values` | `AEGrip/Adobe/Resizer` |
+| Pixels as straight colors (`FramePixels.hpp`) | Most of `AEGrip/Adobe` |
 
 ## Kernels
 
@@ -54,8 +61,9 @@ The parts of OfxGrip an author uses, and the examples that prove each in the min
 | Click and change actions | FxSimpleColorCorrector, FxGradientCheckerboard |
 | Custom values that blend between keyframes | FxSimpleColorCorrector |
 | Handles in the viewer | FxShape, Move |
-| A path drawn in the viewer | Cutout |
-| The plug-in's window | FxSimpleColorCorrector |
+| A path drawn in the viewer | Cutout, `AEGrip/Adobe/PathMaster` |
+| An ellipse as a handle | `AEGrip/Adobe/CircleUI` |
+| The plug-in's window | FxSimpleColorCorrector, `AEGrip/Adobe/ColorBox`, `AEGrip/Adobe/HistoGrid` |
 | The gradient, curves, histogram, and tracker editors | FxGradientCheckerboard, Grade, Follow. A test drives the gradient editor without its window. No test opens a window |
 | `LiveImageView`, `MediaView` | None. OfxGrip's Views Probe shows both |
 

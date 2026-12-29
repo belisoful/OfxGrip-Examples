@@ -45,6 +45,23 @@ What the ports showed OfxGrip to lack. A gap closes when OfxGrip has the feature
 | 39 | A font menu found no fonts while Resolve's Fusion page opened a project | FxTimeCodeGenerator, live in Resolve | Filled: the declared fonts stand in |
 | 40 | Resolve's Edit page states the full frame as the region of an image well without an image, so an effect treated it as filled and drew black | FxTimeCodeGenerator, live in Resolve | Filled: a clip the host states as not connected has no region |
 | 41 | Resolve shows no message whose text equals the last one, so a second pick of Credits did nothing | Product, live in Resolve | Filled: a repeated text differs by a space. On the Fusion page Resolve shows no message, and the text goes to the log |
+| 42 | Only the FxGrip adapter had the instance channel, so a direct version could not talk to a companion app | Remote | Filled: the `Channel` block |
+| 43 | Only the FxGrip adapter had object tracking | Follow | Filled: the `TrackerPass` block |
+| 44 | A native effect wrote keyframes one at a time | Title, Grade | Filled: `ParamSet::setKeys` writes a list in one step, and `writeKeys` replaces the ones there are |
+| 45 | A native effect had no parameter for a path, no handle that draws a new one, and no way to turn it into a mask | Cutout, PathMaster | Filled: `addPath`, `PathPartOption::Drawing`, and `pathCoverage` |
+| 46 | A native effect that computes with straight colors had to convert each pixel by hand | Convolutrix, SmartyPants, Shifter | Filled: `FramePixels.hpp` reads and writes `PixelF` at any depth, and the resampler reads straight colors |
+| 47 | No handle drew an ellipse | CircleUI | Filled: `EllipsePart` |
+| 48 | A menu could not run an action and return to its first entry | Grade | Filled: the `ActionMenu` block |
+| 49 | A native effect had no value that lives with an instance and that a render may read | PathMaster | Filled: `InstanceValue` |
+| 50 | A percent slider, and a region that grows by pixels, each took several lines | Several | Filled: `addPercent` and `grownByPixels` |
+| 51 | A renamed control's old menu entries could not be mapped to the new ones | Resizer | Filled: `SchemaRenames::values` |
+| 52 | The adapter gave a kernel one layer. It took no second layer, other frame, picture of the effect, or placement | FxPictureInPicture, TemporalBlur, the time codes | Filled: `KernelRun` has `layers`, `pictures`, and `placements` |
+| 53 | The adapter handed each kernel straight colors, so a kernel written for premultiplied ones drew a wrong edge | The FxGrip group | Filled: `KernelAlpha::Premultiplied` |
+| 54 | The adapter dropped a path parameter, because OpenFX has none | Cutout, PathMaster | Filled: the user draws the path in the viewer. A switch "Edit" beside it shows the handles |
+| 55 | The adapter could not write keyframes, move the playhead, or list the other instances | Title, FxDynamicBrightness, FxSimpleColorCorrector | Filled: `setKeys`, `editKeys`, `movePlayhead`, and `effectStarts`, which sees the instances of its own process |
+| 56 | The adapter had no font menu and no color picker | The time codes, ColorBox | Filled: `FontMenu`, and `pickColor` with the system's panel on macOS and its dialog on Windows |
+| 57 | The mini host sent tiles to an effect that states it takes none, so Soft Focus and Clouds drew their whole picture into each tile | Soft Focus, Clouds | Filled. A real host sends none |
+| 58 | Vignette had no OpenCL kernel | Vignette | Filled in this repository |
 
 ## Not in OpenFX
 
@@ -54,6 +71,11 @@ OfxGrip cannot add these, because the host decides them.
 - **A view among the host's controls** (FxSimpleColorCorrector). The plug-in's window shows it.
 - **The easing of a keyframe** (FxDynamicRegistration).
 - **A divider in a menu** (FxDynamicRegistration).
+- **A menu of the host's own masks** (Cutout, PathMaster). The user draws the path in the viewer.
+- **A control of the effect among the host's** (ColorBox, ColorGrid, HistoGrid, Grade). A button opens the control in the plug-in's window. OpenFX has such controls as an option, which Resolve does not offer, and OfxGrip does not use it.
+- **The composition's camera, lights, and background** (Fx3DBox, Snow). The effect declares its own.
+- **The host application's menu commands and messages between effects**. An AEGrip effect that uses them compiles, and they do nothing.
+- **New entries for a menu that is already shown**, on a host with fixed menus such as Resolve.
 - **The timeline's start timecode and drop-frame counting** (FxTimeCodeGenerator).
 - **An instance's place on the timeline** (FxSimpleColorCorrector). Next and Previous use the time range each instance states.
 - **The host's undo from a plug-in's window** (FxSimpleColorCorrector). An undo key the window does not use goes on to the host. Resolve's Undo command takes back a window's edit. The key itself is not checked.

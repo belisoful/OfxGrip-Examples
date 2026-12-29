@@ -4,6 +4,7 @@ OpenFX plug-ins on [OfxGrip](https://github.com/belisoful/OfxGrip). Each example
 
 - `Native` has one example for each base class of OfxGrip's native layer. The table below lists them.
 - `FxGrip` has the examples of `FxGrip-Examples`, each on the FxGrip adapter and as a native effect.
+- `AEGrip` has the examples of `AEGrip-Examples`, each on the AEGrip adapter and written for OfxGrip's own interface. [Below](#the-ports-of-aegrip-examples) is where to find both.
 - `Features` has one example for each group of features that the others do not show.
 - `Resolve` has the four samples that DaVinci Resolve installs, written as native effects.
 
@@ -33,10 +34,25 @@ OpenFX plug-ins on [OfxGrip](https://github.com/belisoful/OfxGrip). Each example
 
 The backends in Models are small functions in place of a model, so the example needs no weights.
 
+## The ports of AEGrip-Examples
+
+`AEGrip-Examples` has 54 effects. Each is here in two versions that share their kernels:
+
+- `AEGrip/<group>/<name>/Adapter` keeps AEGrip's interface and runs on OfxGrip's AEGrip adapter. A host shows these effects in the group "OfxGrip Examples/AEGrip".
+- The direct version is written for OfxGrip's own interface and uses no adapter. Its folder depends on the group:
+
+| Group | What the effects are | Direct version |
+| --- | --- | --- |
+| `AEGrip/Adobe` | The 18 samples of the After Effects SDK | The `Native` folder beside the adapter's |
+| `AEGrip/OfxGrip` | The 23 examples of this repository that AEGrip also has | `Native`, `Features`, or `Resolve`. Cutout, Follow, Grade, Remote, and Title in `Features` use the FxGrip adapter, so their direct versions are in `AEGrip/OfxGrip/<name>/Native` |
+| `AEGrip/FxGrip` | The 13 effects of `FxGrip-Examples` | `FxGrip/<name>/Native`. FxDynamicBrightness and FxSimpleScale are in FxDynamicRegistration, and the three time codes are in FxTimeCodeGenerator |
+
+The files of `FxGrip-Examples` are in `FxGrip` in the same two versions: `Adapter` runs on the FxGrip adapter, and `Native` uses none.
+
 ## Requirements
 
 - CMake 3.24 or later, Ninja, and a C++20 compiler
-- A checkout of OfxGrip next to this folder, or `-DOFXGRIP_DIR=/path/to/OfxGrip`. It needs commit `675084f` of `main` or a later one
+- A checkout of OfxGrip next to this folder, or `-DOFXGRIP_DIR=/path/to/OfxGrip`. It needs commit `a293bd2` of `main` or a later one
 
 ## Build and test
 
@@ -48,7 +64,7 @@ ctest --test-dir build --output-on-failure
 
 The tests load each bundle in OfxGrip's mini host and check what it renders.
 
-The bundles are in the folders `Native`, `FxGrip`, `Resolve`, and `Features` of `build`. `-DEXAMPLES_BUILD_PORTS=OFF` leaves out the last three. A host reads them from its OpenFX folder: `/Library/OFX/Plugins` on macOS, `C:\Program Files\Common Files\OFX\Plugins` on Windows, and `/usr/OFX/Plugins` on Linux.
+The bundles are in the folders `Native`, `FxGrip`, `AEGrip`, `Resolve`, and `Features` of `build`. `-DEXAMPLES_BUILD_PORTS=OFF` builds `Native` alone. A host reads them from its OpenFX folder: `/Library/OFX/Plugins` on macOS, `C:\Program Files\Common Files\OFX\Plugins` on Windows, and `/usr/OFX/Plugins` on Linux.
 
 ## Change a kernel
 

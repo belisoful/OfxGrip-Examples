@@ -1,0 +1,7 @@
+/* FxSimpleColorCorrector */
+"Corrector::Name" = "Einfache Farbkorrektur";
+"Corrector::Description" = "Multipliziert das Bild mit einer Farbe aus einem Farbkreis";
+"Corrector::HueSaturation" = "Farbton/Sättigung";
+"Corrector::Value" = "Helligkeit";
+"Corrector::NextInstance" = "Nächste Instanz";
+"Corrector::PreviousInstance" = "Vorherige Instanz";

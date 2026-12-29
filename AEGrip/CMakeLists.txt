@@ -1,0 +1,66 @@
+# Ports of AEGrip-Examples. Adapter/<name>.cpp keeps AEGrip's interface and runs on OfxGrip's AEGrip adapter.
+# Native/<name>.cpp is written for OfxGrip's own interface.
+# The two forms of one effect share the kernels, and those of an effect that this repository has already.
+
+# aegrip_port(<group> <name> [FOLDER <folder>] [ENTRY <entry> KERNELS <kernel>.slang ...]): builds each form that
+# <group>/<name> has. The kernels are in <folder>, or else in <group>/<name>. Headers and resources can be in both.
+function(aegrip_port group name)
+  cmake_parse_arguments(PORT "" "FOLDER;ENTRY" "KERNELS" ${ARGN})
+  set(_folder "${CMAKE_CURRENT_SOURCE_DIR}/${group}/${name}")
+  if(PORT_FOLDER)
+    set(_folder "${PROJECT_SOURCE_DIR}/${PORT_FOLDER}")
+  endif()
+  string(TOLOWER "${name}" _lower)
+  foreach(_kind Adapter Native)
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${group}/${name}/${_kind}/${name}.cpp")
+      continue()
+    endif()
+    string(TOLOWER "${_kind}" _kind_lower)
+    set(_target AE${name}${_kind})
+    set(_resources)
+    foreach(_place "${CMAKE_CURRENT_SOURCE_DIR}/${group}/${name}" "${_folder}")
+      if(NOT _resources AND IS_DIRECTORY "${_place}/Resources")
+        set(_resources RESOURCES "${_place}/Resources")
+      endif()
+    endforeach()
+    ofxgrip_add_plugin(NAME ${_target} IDENTIFIER com.belisoful.ofxgrip.examples.aegrip.${_lower}.${_kind_lower} SOURCES ${group}/${name}/${_kind}/${name}.cpp ${_resources})
+    target_include_directories(ofxgrip_plugin_${_target} PRIVATE "${PROJECT_SOURCE_DIR}/Common" "${CMAKE_CURRENT_SOURCE_DIR}/Common" "${CMAKE_CURRENT_SOURCE_DIR}/${group}/${name}" "${_folder}")
+    if(PORT_KERNELS)
+      set(_kernels ${PORT_KERNELS})
+      list(TRANSFORM _kernels PREPEND "${_folder}/")
+      ofxgrip_add_kernels(TARGET ofxgrip_plugin_${_target} KERNELS ${_kernels} ENTRY ${PORT_ENTRY})
+    endif()
+    set_property(GLOBAL APPEND PROPERTY EXAMPLES_PORTS ${_target})
+  endforeach()
+endfunction()
+
+# What the samples of the After Effects SDK do.
+foreach(_sample Checkout CircleUI ColorBox ColorGrid Convolutrix GammaTable HistoGrid Noise Paramarama PathMaster Portable Resizer Shifter Skeleton SmartyPants Supervisor Transformer)
+  aegrip_port(Adobe ${_sample})
+endforeach()
+aegrip_port(Adobe InvertProcAmp ENTRY procAmp KERNELS ProcAmpKernel.slang)
+
+# AEGrip's ports of these examples. Most of them exist for OfxGrip's own interface in Native, Resolve, and Features.
+foreach(_example Bounce Clouds Cutout DissolveTransition Exposure Follow LightLeak Move Product Ramp Remote Snow SoftFocus Speed Title Trail VectorScale Wipe)
+  aegrip_port(OfxGrip ${_example})
+endforeach()
+aegrip_port(OfxGrip Gain FOLDER Resolve/Gain ENTRY scale KERNELS ScaleKernel.slang)
+aegrip_port(OfxGrip Grade FOLDER Features/Grade ENTRY grade KERNELS GradeKernel.slang)
+aegrip_port(OfxGrip RandomFrameAccess FOLDER Resolve/TemporalBlur ENTRY blendFrames KERNELS FramesKernel.slang)
+aegrip_port(OfxGrip TemporalBlur FOLDER Resolve/TemporalBlur ENTRY blendFrames KERNELS FramesKernel.slang)
+aegrip_port(OfxGrip Vignette FOLDER Native/Vignette ENTRY vignette KERNELS VignetteKernel.slang)
+
+# AEGrip's ports of the FxGrip examples. Those for OfxGrip's own interface are in FxGrip.
+aegrip_port(FxGrip Fx3DBox FOLDER FxGrip/Fx3DBox ENTRY drawBox KERNELS BoxKernel.slang)
+aegrip_port(FxGrip FxBrightness FOLDER FxGrip/FxBrightness ENTRY brighten KERNELS BrightnessKernel.slang)
+aegrip_port(FxGrip FxBrightnessAnalysis FOLDER FxGrip/FxBrightnessAnalysis ENTRY equalize KERNELS EqualizeKernel.slang)
+aegrip_port(FxGrip FxDynamicBrightness FOLDER FxGrip/FxDynamicRegistration ENTRY draw KERNELS PresetKernel.slang)
+aegrip_port(FxGrip FxGradientCheckerboard FOLDER FxGrip/FxGradientCheckerboard ENTRY checker KERNELS CheckerKernel.slang)
+aegrip_port(FxGrip FxPictureInPicture FOLDER FxGrip/FxPictureInPicture ENTRY overlay KERNELS OverlayKernel.slang)
+aegrip_port(FxGrip FxShape FOLDER FxGrip/FxShape ENTRY drawShapes KERNELS ShapeKernel.slang)
+aegrip_port(FxGrip FxSimpleColorCorrector FOLDER FxGrip/FxSimpleColorCorrector ENTRY colorize KERNELS ColorKernel.slang)
+aegrip_port(FxGrip FxSimpleScale FOLDER FxGrip/FxDynamicRegistration ENTRY draw KERNELS SimpleScaleKernel.slang)
+aegrip_port(FxGrip FxTemporalBlur FOLDER FxGrip/FxTemporalBlur ENTRY addFrames KERNELS TemporalKernel.slang)
+aegrip_port(FxGrip FxTimeCodeFilter FOLDER FxGrip/FxTimeCodeGenerator ENTRY timeCode KERNELS TimeCodeKernel.slang)
+aegrip_port(FxGrip FxTimeCodeGenerator FOLDER FxGrip/FxTimeCodeGenerator ENTRY timeCode KERNELS TimeCodeKernel.slang)
+aegrip_port(FxGrip FxTimeCodeImageWell FOLDER FxGrip/FxTimeCodeGenerator ENTRY timeCode KERNELS TimeCodeWellKernel.slang)

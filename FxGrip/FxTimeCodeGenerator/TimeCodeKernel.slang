@@ -1,7 +1,7 @@
 // TimeCodeKernel.slang
 // Copyright © 2026 Belisoful. MIT License.
 //
-// False
+// Draws a time code over the source. The generator has no source.
 import GripKernel;
 
 /* FxGripShader

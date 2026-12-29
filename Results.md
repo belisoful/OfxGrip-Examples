@@ -35,6 +35,23 @@ Each example of `FxGrip-Examples` is ported twice. The adapter port keeps the Fx
 
 The nine bundles in `Native` pass their mini host tests. In DaVinci Resolve 21.1.1 on the Mac, each matched the values it computes on Fusion clips, on 2026-12-26. Snow was compared by eye. Its flakes were squares then, and are soft discs since 2026-12-27. Soft Focus and Light Leak then showed gaps 9 and 10. Wipe also wipes between two clips on the Edit page. On the Color page, every effect of the nine except Wipe matches as well, on 2026-12-27. Resolve does not offer a transition for a node.
 
+## The ports of AEGrip-Examples
+
+All 54 effects have both versions. They pass the mini host's tests on the Mac, on the CPU, Metal, and OpenCL. No live host has run them, and the CUDA files of `AEGrip/Adobe/InvertProcAmp` are not made yet.
+
+The tests compare the two versions at 8, 16, and 32 bits, whole and in tiles, at full and half resolution. They agree within the rounding of the depth, or 0.0002 on a GPU. The exceptions:
+
+| Effect | How the versions differ |
+| --- | --- |
+| Snow, Bounce | Not compared pixel by pixel, because the scenes have different sizes and cameras. Each version is checked by itself |
+| VectorScale | The adapter scales the layer's own colors, because AEGrip has no motion planes |
+| LightLeak | Compared by the values of the clip it makes |
+| Move | The cubic filter differs by up to 0.03 at the picture's edge, where its alpha leaves the range from 0 to 1. The other filters agree |
+| FxSimpleScale | The adapter's kernel cuts the picture off at its edge. The direct version blends the last pixel, and averages when it makes the picture smaller |
+| Product, FxDynamicBrightness | A color above white is cut off before or after the alpha. The versions agree on an opaque picture |
+
+OpenFX counts an angle counterclockwise, and Adobe clockwise. So the same turn has the opposite sign in the adapter version's controls and in After Effects.
+
 ## In Resolve
 
 The run of 2026-12-26 used DaVinci Resolve 21.1.1 free on the Mac.

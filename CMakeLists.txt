@@ -27,6 +27,7 @@ if(EXAMPLES_BUILD_PORTS)
   add_subdirectory(FxGrip)
   add_subdirectory(Resolve)
   add_subdirectory(Features)
+  add_subdirectory(AEGrip)
 endif()
 
 if(EXAMPLES_BUILD_TESTS)

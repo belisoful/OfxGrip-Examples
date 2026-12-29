@@ -1,7 +1,7 @@
 // TimeCodeWellKernel.slang
 // Copyright © 2026 Belisoful. MIT License.
 //
-// True
+// Draws a time code over the picture of an image well, or over the source while the well is empty.
 import GripKernel;
 
 /* FxGripShader

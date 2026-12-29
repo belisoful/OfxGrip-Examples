@@ -182,6 +182,17 @@ TEST(AegripFollowNative, TheLightIsOnTheRegionUntilATrack)
 	expectColor(effect->render({}), 20, 20, {0.25f, 0.25f, 0.25f, 1});
 }
 
+#if !defined(__APPLE__)
+TEST(AegripFollowNative, TrackTellsTheUserThatThisSystemHasNoTracker)
+{
+	const Port effect(BUNDLE_AEFOLLOWNATIVE, kOfxImageEffectContextFilter, square());
+	effect->setInput("Source", flat({1, 1, 1, 1}));
+	EXPECT_EQ(effect->instanceChanged("track"), kOfxStatErrUnsupported);
+	ASSERT_FALSE(effect->messages().empty());
+	EXPECT_NE(effect->messages().back().find("no object tracker"), std::string::npos);
+}
+#endif
+
 #if defined(__APPLE__)
 TEST(AegripFollowNative, TheLightStaysOnTheObject)
 {

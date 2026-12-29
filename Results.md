@@ -124,8 +124,11 @@ Reported on 2026-12-29 by the same session, for the ports of AEGrip-Examples: Da
 - **Every effect**: all 126 bundles load, and all 134 effects render on the Fusion page with their default values. The logs hold no error. Their one warning is Resolve's rule for menus, for Supervisor's adapter version.
 - **Adapter against direct version**: of the pairs compared as 32-bit files, every one gives the same picture (largest difference 0.000001) except Cutout, whose direct version starts with a path and whose adapter version starts with none. 32 pairs were rendered at 640x360, nine that depend on the position and five with CUDA kernels at 1920x1080, and eight on a moving source at frame 20. Speed was not compared, because Fusion runs its direct version as a retimer without the control.
 - **Color page**: Circle UI's handle, Invert ProcAmp during playback, Title's text, handle, and fade, and Grade's look and curves panel work, all in the adapter version. The panel has its background (gap 59). ColorBox's window opens and picks in the direct version. The viewer shows the pick when the playhead moves.
-- **Not checked**: the Edit page, a save and reopen, the buttons that track or analyze, the windows of Grade and HistoGrid, the preset browser, and the pictures against the mini host's.
-- Resolve crashed once while it quit, in its own `fusionsystem.dll`, after scripts in its Console. No plug-in was on the crashing thread's stack.
+- **Edit page**: twelve effects draw on clips: the adapter versions of CircleUI, ColorGrid, Title, Grade, Vignette, InvertProcAmp, Snow, Follow, HistoGrid, and Trail, and the direct versions of PathMaster and ColorBox. Changed settings and a fade draw too. Wipe and Resolve's Dissolve work as transitions, and Fx3DBox (Adapter) as a generator.
+- **Save, quit, and reopen**: every effect, setting, and keyframe of these returns. Of 16 stills, those of HistoGrid and Fx3DBox are the same to the byte. The others differ by 1/255, and InvertProcAmp by 2/255. A clip without an effect differs by 1/255 after a restart too.
+- **Follow**: Track cannot work on Windows, because the system has no object tracker. That run showed the user nothing. Both versions now show a message, which was not tried in Resolve yet. The Fusion page shows no messages.
+- **Not checked**: the other effects on the Edit page, the result of HistoGrid's measurement, the windows of Grade and HistoGrid, the preset browser, and the pictures against the mini host's.
+- Resolve can crash while it quits, in its own `fusionsystem.dll`. The cause of the first crash found here is a Console variable that still holds a deleted Saver node. It also happens without a plug-in.
 
 ## Differences a port chooses
 

@@ -106,6 +106,10 @@ private:
 		data.initialBox = trackerRegion(params().get(lowerLeft_), params().get(upperRight_), *extent);
 		TrackerPass pass(std::move(data));
 		if (Error e = analysis_->run(*this, AnalysisRequest{}, pass).error) {
+			// The host shows no error of an effect, so the user would see a button that does nothing.
+			if (!e.isCancellation()) {
+				host().feedback().message(MessageKind::Error, "track", e.message());
+			}
 			return e;
 		}
 		return params().set(tracker_, pass.data().toText());

@@ -62,6 +62,10 @@ What the ports showed OfxGrip to lack. A gap closes when OfxGrip has the feature
 | 56 | The adapter had no font menu and no color picker | The time codes, ColorBox | Filled: `FontMenu`, and `pickColor` with the system's panel on macOS and its dialog on Windows |
 | 57 | The mini host sent tiles to an effect that states it takes none, so Soft Focus and Clouds drew their whole picture into each tile | Soft Focus, Clouds | Filled. A real host sends none |
 | 58 | Vignette had no OpenCL kernel | Vignette | Filled in this repository |
+| 59 | Resolve draws a filled rectangle or polygon of the overlay as its outline, so a control in the viewer had no background and a shape's body no tint | Grade, ColorBox, HistoGrid, FxShape | Filled: OfxGrip fills them with lines, one for each screen pixel (Q-RESOLVE-060) |
+| 60 | The adapter skipped the rules that hide controls when the host refused another change of the panel, such as new names in a menu | Supervisor | Filled: each part of the panel is updated by itself, and a problem that stays is logged once |
+| 61 | The switch that shows a control in the viewer had no name of its own: "Show Control" | FxSimpleColorCorrector | Filled: "Show Hue/Saturation Control", also in a translated panel |
+| 62 | A simulation started at time zero, although a clip can start hours later | Snow | Filled: `SpaceStage::sourceStart`, and `startSimulationAtSource` for an engine of the effect's own |
 
 ## Not in OpenFX
 

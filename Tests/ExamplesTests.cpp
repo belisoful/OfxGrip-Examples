@@ -9,6 +9,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
@@ -69,7 +70,7 @@ void expectColor(const RenderResult& result, int x, int y, Color expected, float
 /*! One effect of a bundle, open in a host. */
 class Example {
 public:
-	Example(const char* bundle, const char* context, int plugin = 0, HostOptions options = HostOptions::spec())
+	Example(const char* bundle, const char* context, int plugin = 0, HostOptions options = HostOptions::spec(), double firstFrame = 0)
 	{
 		options.metalRenderSupported = true;
 		options.openCLRenderSupported = true;
@@ -84,7 +85,8 @@ public:
 		Project project;
 		project.width = kWidth;
 		project.height = kHeight;
-		project.lastFrame = 48;
+		project.firstFrame = firstFrame;
+		project.lastFrame = firstFrame + 48;
 		instance_ = host_->createInstance(context, project);
 		EXPECT_NE(instance_, nullptr);
 	}
@@ -267,6 +269,28 @@ TEST(Snow, TellsTheHostThatItMoves)
 	const Example effect(BUNDLE_SNOW, kOfxImageEffectContextFilter);
 	ASSERT_EQ(effect->clipPreferences(), kOfxStatOK);
 	EXPECT_TRUE(effect->frameVarying());
+}
+
+TEST(Snow, FallsTheSameInAClipThatStartsLate)
+{
+	const auto picture = [](double firstFrame) {
+		const Example effect(BUNDLE_SNOW, kOfxImageEffectContextFilter, 0, HostOptions::spec(), firstFrame);
+		effect->setInput("Source", flat({0, 0, 0.25f, 1}));
+		effect->setParam("size", {0.08});
+		return effect->render(at(firstFrame + 10)).image;
+	};
+	const ImageBuffer early = picture(0);
+	const ImageBuffer late = picture(24.0 * 3600);
+	double sum = 0;
+	float most = 0;
+	for (int y = 0; y < kHeight; ++y) {
+		for (int x = 0; x < kWidth; ++x) {
+			sum += value(early, x, y, 0);
+			most = std::max(most, std::fabs(value(early, x, y, 0) - value(late, x, y, 0)));
+		}
+	}
+	EXPECT_GT(sum, 1);
+	EXPECT_LT(most, 0.05f);
 }
 
 TEST(Snow, FallsInFrontOfTheSource)

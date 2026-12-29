@@ -32,8 +32,8 @@ protected:
 	{
 		const RenderSnapshot& snapshot = frame.snapshot;
 		ParticleSetup setup;
-		// The snow already falls at the first frame.
-		setup.startTime = -4;
+		// The snow already falls at the clip's first frame, which can be hours after zero.
+		setup.startTime = SpaceStage::sourceStart(snapshot).value_or(0) - 4;
 		ParticleConfiguration& snow = setup.configuration;
 		snow.birthRate = static_cast<float>(flakes_.in(snapshot));
 		snow.lifeSpan = 4;

@@ -37,7 +37,7 @@ The nine bundles in `Native` pass their mini host tests. In DaVinci Resolve 21.1
 
 ## The ports of AEGrip-Examples
 
-All 54 effects have both versions. They pass the mini host's tests on the Mac, on the CPU, Metal, and OpenCL, and on Linux. No live host has run them, and the CUDA files of `AEGrip/Adobe/InvertProcAmp` are not made yet.
+All 54 effects have both versions. They pass the mini host's tests on the Mac, on the CPU, Metal, and OpenCL, and on Linux. They ran in Resolve on the Mac (see below). The CUDA files of `AEGrip/Adobe/InvertProcAmp` are not made yet, and no NVIDIA card has run them.
 
 The tests compare the two versions at 8, 16, and 32 bits, whole and in tiles, at full and half resolution. They agree within the rounding of the depth, or 0.0002 on a GPU. The exceptions:
 
@@ -51,6 +51,19 @@ The tests compare the two versions at 8, 16, and 32 bits, whole and in tiles, at
 | Product, FxDynamicBrightness | A color above white is cut off before or after the alpha. The versions agree on an opaque picture |
 
 OpenFX counts an angle counterclockwise, and Adobe clockwise. So the same turn has the opposite sign in the adapter version's controls and in After Effects.
+
+### These ports in Resolve
+
+The run of 2026-12-29 used DaVinci Resolve 21.1.1 free on the Mac, on the Fusion page.
+
+- **Pictures**: all 77 bundles load, and 79 Fusion clips, one for each port and for Title and Grade of `Features`, match the frames the mini host renders within 0.0014 (0.004 over an 8-bit background). 67 of them were compared after a save, a quit, and a restart. The Features version of Grade gives black as 0.002, in the mini host too, because its curve table holds the curve at the centers of 256 texels.
+- **Controls in the viewer**: the color box, the histogram grid, Follow's and Cutout's points, and the levels and curves of Grade work in the adapter version. The panels had no background before gap 59 was filled.
+- **Windows**: ColorBox, HistoGrid, and Grade open theirs in the direct version. A pick in the color box changes the picture at once.
+- **Analysis**: Follow tracks the corner over 120 frames, and HistoGrid measures a frame.
+- **Title**: the text takes umlauts, "Fade In and Out" writes its four keys, and "Remove Fade" takes them back.
+- **Preset browser**: Grade's opens with its pictures, categories, and search. A chosen preset draws at once.
+- **Panel**: Supervisor hides its advanced controls in both versions (gap 60). In the adapter version the flavors keep the declared names, because Resolve keeps a menu's first entries.
+- **Not checked**: these ports on the Edit and Color pages, and in Resolve on Windows.
 
 ## In Resolve
 

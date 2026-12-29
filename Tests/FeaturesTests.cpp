@@ -8,6 +8,7 @@
 #include <ofxgrip/core/Histogram.hpp>
 #include <ofxgrip/core/InstanceChannel.hpp>
 #include <ofxgrip/core/Path.hpp>
+#include <ofxgrip/core/TextImage.hpp>
 #include <ofxgrip/ofx/effect/InstanceStateCodec.hpp>
 #include <ofxgrip/ofx/features/Versioning.hpp>
 
@@ -222,6 +223,11 @@ TEST(Grade, ThePresetAndTheLevelsChangeEveryApisFrame)
 	check({0.5f, 0.25f, 0.75f, 1});
 	pick(effect, "presets", "Faded");
 	check({0.5f, 0.35f, 0.65f, 1});
+	pick(effect, "presets", "Warm");
+	check({0.55f, 0.25f, 0.6f, 1});
+	for (const char* name : {"Faded", "Contrast", "Warm"}) {
+		EXPECT_TRUE(std::filesystem::is_regular_file(std::filesystem::path(BUNDLE_GRADE) / "Contents/Resources/Presets/look" / (std::string(name) + ".png"))) << name;
+	}
 	effect->setStringParam("curves", "");
 	check({0.5f, 0.25f, 0.75f, 1});
 	HistogramLevels levels;
@@ -238,6 +244,46 @@ TEST(Grade, ThePresetAndTheLevelsChangeEveryApisFrame)
 	effect->setStringParam("levels", levels.toText());
 	const RGBA expected = levels.apply({0.5, 0.25, 0.75, 1});
 	check({static_cast<float>(expected.r), static_cast<float>(expected.g), static_cast<float>(expected.b), static_cast<float>(expected.a)});
+}
+
+TEST(Title, DrawsOnThePointAndFadesOverTheClip)
+{
+	Project project = square();
+	project.firstFrame = 0;
+	project.lastFrame = 20;
+	const Port effect(BUNDLE_TITLE, kOfxImageEffectContextFilter, project);
+	const Color grey{0.25f, 0.25f, 0.25f, 1};
+	effect->setInput("Source", flat(grey));
+	effect->setParam("size", {30});
+	const auto brightest = [&](Time time, const RectI& in) {
+		const RenderResult result = effect->render(at(time));
+		EXPECT_TRUE(result.ok());
+		float most = 0;
+		for (int y = in.y1; y < in.y2; ++y) {
+			for (int x = in.x1; x < in.x2; ++x) {
+				most = std::max(most, value(result.image, x, y, 0));
+			}
+		}
+		return most;
+	};
+	const RectI whole{0, 0, 64, 64};
+	if (!textRenderingAvailable()) {
+		GTEST_SKIP() << "This system has no text renderer";
+	}
+	effect->setStringParam("text", "H");
+	EXPECT_GT(brightest(10, whole), 0.9f);
+	// The point moves the text, so the far side shows the source.
+	effect->setParam("center", {16, 16});
+	EXPECT_GT(brightest(10, {0, 0, 32, 32}), 0.9f);
+	EXPECT_EQ(brightest(10, {40, 40, 64, 64}), 0.25f);
+	effect->instanceChanged("fade");
+	EXPECT_EQ(effect->param("opacity")->keyTimes(), (std::vector<Time>{0, 2, 18, 20}));
+	EXPECT_EQ(brightest(0, whole), 0.25f);
+	EXPECT_GT(brightest(10, whole), 0.9f);
+	EXPECT_EQ(brightest(20, whole), 0.25f);
+	effect->instanceChanged("noFade");
+	EXPECT_EQ(effect->param("opacity")->keyCount(), 0);
+	EXPECT_GT(brightest(0, whole), 0.9f);
 }
 
 TEST(Cutout, KeepsTheInsideOfThePathTheUserDrags)

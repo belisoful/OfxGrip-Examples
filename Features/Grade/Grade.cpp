@@ -4,6 +4,7 @@
 //
 // Shows what the FxGrip adapter has for a look:
 // - The presets control. It lists the manifest's presets and the user's own, and saves new ones.
+// - The preset browser. "Browse Presets..." shows the presets with their pictures in the plug-in's window.
 // - A curves parameter that a kernel reads as a texture, and a histogram parameter.
 // - `CurveSetEditor` and `HistogramEditor`, which OpenFX has no place for in a host's own controls.
 #include <ofxgrip/adapters/fxgrip/KernelEffect.hpp>
@@ -34,15 +35,18 @@ const std::vector<CurveChannel>& channels()
 	return list;
 }
 
-/*! A preset that lifts the dark parts and lowers the bright ones. */
-ManifestPreset faded()
+/*! A preset of curves. The bundle's `Presets/look` folder holds its picture. */
+ManifestPreset look(const std::string& name, const std::string& category, const std::map<std::string, std::vector<Point2D>>& curves)
 {
-	const std::vector<Point2D> points{{0, 0.2}, {1, 0.8}};
 	CurveSet set;
-	set.setCurve("luma", CurveData(points, CurveRole::Remap, CurveDomain::Linear));
+	for (const auto& [channel, points] : curves) {
+		set.setCurve(channel, CurveData(points, CurveRole::Remap, CurveDomain::Linear));
+	}
 	ManifestPreset preset;
-	preset.name = "Faded";
+	preset.name = name;
 	preset.tag = "look";
+	preset.category = category;
+	preset.thumbnail = name + ".png";
 	preset.values["curves"] = Value(set.toText());
 	return preset;
 }
@@ -59,11 +63,15 @@ EffectManifest manifest()
 	ParameterSpec presets = ParameterSpec::menuParam(kPresets, "presets", "Presets", {});
 	presets.type = ParameterType::Presets;
 	presets.tags = {"look"};
+	presets.meta[kPresetBrowserMeta] = Value(true);
 	m.parameters.push_back(presets);
 	m.parameters.push_back(ParameterSpec::histogramParam(kLevels, "levels", "Levels").withTags({"look"}));
 	m.parameters.push_back(ParameterSpec::buttonParam(kEditLevels, "editLevels", "Edit Levels", "editLevels"));
 	m.parameters.push_back(ParameterSpec::buttonParam(kEditCurves, "editCurves", "Edit Curves", "editCurves"));
-	m.presets.push_back(faded());
+	// Faded lifts the dark parts and lowers the bright ones.
+	m.presets.push_back(look("Faded", "Tone", {{"luma", {{0, 0.2}, {1, 0.8}}}}));
+	m.presets.push_back(look("Contrast", "Tone", {{"luma", {{0, 0}, {0.25, 0.15}, {0.75, 0.85}, {1, 1}}}}));
+	m.presets.push_back(look("Warm", "Color", {{"red", {{0, 0.1}, {1, 1}}}, {"blue", {{0, 0}, {1, 0.8}}}}));
 	return m;
 }
 

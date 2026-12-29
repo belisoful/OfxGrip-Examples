@@ -73,6 +73,9 @@ The parts of OfxGrip an author uses, and the examples that prove each in the min
 | `PhysicsBake` | Bounce |
 | `SceneCapture`: camera and lights | Fx3DBox, Snow |
 | Presets | Grade |
+| Preset animations (`setKeyframeValues`, `removeKeyframes`) | Title |
+| Text on a point (`textArea`, `drawText`) | Title |
+| The preset browser (`TileBrowser`) | Grade. No test opens the window |
 | The instance channel, telemetry, the manifest check | Remote |
 | Effects that make a list of effects at load | FxDynamicRegistration |
 | Effects that change members in a render | None. OfxGrip's `EffectLockTests` cover it |

@@ -29,6 +29,7 @@ Each example of `FxGrip-Examples` is ported twice. The adapter port keeps the Fx
 | Features: Cutout | Done | None | Pass on the CPU | | Pass on Fusion and Color | 32 |
 | Features: Follow | Done | None | Pass on the CPU, with the Mac's Vision | | Pass on Fusion and Color | 36 |
 | Features: Remote | Done | None | Pass on the CPU | | Pass on Fusion and Color | |
+| Features: Title | Done | None | Pass on the CPU | | Not run | |
 
 [Features.md](Features.md) names the example that proves each part of OfxGrip.
 

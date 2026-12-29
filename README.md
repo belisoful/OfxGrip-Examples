@@ -25,17 +25,18 @@ OpenFX plug-ins on [OfxGrip](https://github.com/belisoful/OfxGrip). Each example
 | [Product](Features/Product/Product.cpp) | `FilterEffect` | Has a trial license, menus, and an upgrade from version 1 |
 | [Bounce](Features/Bounce/Bounce.cpp) | `SpaceImageEffect` | Saves the steps of a simulation in the project |
 | [Trail](Features/Trail/Trail.cpp) | `FilterEffect` | Averages the frames of a shutter, in chosen channels |
-| [Grade](Features/Grade/Grade.cpp) | the adapter's `KernelEffect` | Has levels, curves, presets, and editors in a window |
+| [Grade](Features/Grade/Grade.cpp) | the adapter's `KernelEffect` | Has levels, curves, presets with a browser, and editors in a window |
 | [Cutout](Features/Cutout/Cutout.cpp) | the adapter's `Effect` | Keeps the inside of a path drawn in the viewer |
 | [Follow](Features/Follow/Follow.cpp) | the adapter's `Effect` | Tracks an object and darkens the rest |
 | [Remote](Features/Remote/Remote.cpp) | the adapter's `Effect` | Takes presets from a companion app |
+| [Title](Features/Title/Title.cpp) | the adapter's `Effect` | Draws a text on a point, with a fade at a click |
 
 The backends in Models are small functions in place of a model, so the example needs no weights.
 
 ## Requirements
 
 - CMake 3.24 or later, Ninja, and a C++20 compiler
-- A checkout of OfxGrip next to this folder, or `-DOFXGRIP_DIR=/path/to/OfxGrip`. It needs commit `d390d19` of `main` or a later one
+- A checkout of OfxGrip next to this folder, or `-DOFXGRIP_DIR=/path/to/OfxGrip`. It needs commit `675084f` of `main` or a later one
 
 ## Build and test
 

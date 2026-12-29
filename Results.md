@@ -63,7 +63,7 @@ The run of 2026-12-29 used DaVinci Resolve 21.1.1 free on the Mac, on the Fusion
 - **Title**: the text takes umlauts, "Fade In and Out" writes its four keys, and "Remove Fade" takes them back.
 - **Preset browser**: Grade's opens with its pictures, categories, and search. A chosen preset draws at once.
 - **Panel**: Supervisor hides its advanced controls in both versions (gap 60). In the adapter version the flavors keep the declared names, because Resolve keeps a menu's first entries.
-- **Not checked**: these ports on the Edit and Color pages, and in Resolve on Windows.
+- **Not checked on the Mac**: these ports on the Edit and Color pages. [On Windows](#in-resolve-on-windows) the Color page was tried.
 
 ## In Resolve
 
@@ -118,6 +118,14 @@ Reported on 2026-12-27 by the same session: DaVinci Resolve 21.2.0 free, Windows
 - **German names**: both FxSimpleColorCorrector ports show their names with every letter right.
 
 Not checked on Windows: the pixels of each picture against the mini host's, an edit in the windows of the native ports, the time code in the native filter, the Color page, the other effects on the Edit page, real footage, playback speed, and Remote with a companion.
+
+Reported on 2026-12-29 by the same session, for the ports of AEGrip-Examples: DaVinci Resolve 21.2.0 free, Windows 10, RTX 5070 Ti, OfxGrip `e73894a`, examples `29bb62d`.
+
+- **Every effect**: all 126 bundles load, and all 134 effects render on the Fusion page with their default values. The logs hold no error. Their one warning is Resolve's rule for menus, for Supervisor's adapter version.
+- **Adapter against direct version**: of the pairs compared as 32-bit files, every one gives the same picture (largest difference 0.000001) except Cutout, whose direct version starts with a path and whose adapter version starts with none. 32 pairs were rendered at 640x360, nine that depend on the position at 1920x1080, and eight on a moving source at frame 20. Speed was not compared, because Fusion runs its direct version as a retimer without the control.
+- **Color page**: Circle UI's handle, Invert ProcAmp during playback, Title's text, handle, and fade, and Grade's look and curves panel work, all in the adapter version. The panel has its background (gap 59). ColorBox's window opens and picks in the direct version. The viewer shows the pick when the playhead moves.
+- **Not checked**: the Edit page, a save and reopen, the buttons that track or analyze, the windows of Grade and HistoGrid, the preset browser, and the pictures against the mini host's.
+- Resolve crashed once while it quit, in its own `fusionsystem.dll`, after scripts in its Console. No plug-in was on the crashing thread's stack.
 
 ## Differences a port chooses
 

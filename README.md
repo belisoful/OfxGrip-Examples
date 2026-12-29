@@ -52,7 +52,7 @@ The files of `FxGrip-Examples` are in `FxGrip` in the same two versions: `Adapte
 ## Requirements
 
 - CMake 3.24 or later, Ninja, and a C++20 compiler
-- A checkout of OfxGrip next to this folder, or `-DOFXGRIP_DIR=/path/to/OfxGrip`. It needs commit `a293bd2` of `main` or a later one
+- A checkout of OfxGrip next to this folder, or `-DOFXGRIP_DIR=/path/to/OfxGrip`. It needs commit `b93e6b7` of `main` or a later one
 
 ## Build and test
 

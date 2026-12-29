@@ -55,7 +55,7 @@ public:
 			const PixelF a = before.at(x, y).premultiplied();
 			const PixelF b = in.premultiplied();
 			const PixelF c = after.at(x, y).premultiplied();
-			const auto mix = [&](float before, float current, float after) { return before * earlier + current * now + after * later; };
+			const auto mix = [&](float first, float current, float last) { return first * earlier + current * now + last * later; };
 			return PixelF{mix(a.r, b.r, c.r), mix(a.g, b.g, c.g), mix(a.b, b.b, c.b), mix(a.a, b.a, c.a)}.straight();
 		});
 	}

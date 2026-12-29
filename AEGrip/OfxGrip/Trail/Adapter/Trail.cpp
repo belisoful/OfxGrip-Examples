@@ -73,7 +73,8 @@ public:
 				const PixelF color = frame.layer({kFirstSample + i}).at(x, y).premultiplied();
 				sum = {sum.r + color.r, sum.g + color.g, sum.b + color.b, sum.a + color.a};
 			}
-			const PixelF out = PixelF{sum.r / count, sum.g / count, sum.b / count, sum.a / count}.straight();
+			const auto n = static_cast<float>(count);
+			const PixelF out = PixelF{sum.r / n, sum.g / n, sum.b / n, sum.a / n}.straight();
 			return PixelF{red ? out.r : in.r, green ? out.g : in.g, blue ? out.b : in.b, alpha ? out.a : in.a};
 		});
 	}

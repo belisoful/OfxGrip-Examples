@@ -196,7 +196,7 @@ INSTANTIATE_TEST_SUITE_P(Examples, AegripAdapterPort,
 		Sound{"FxShape", BUNDLE_AEFXSHAPEADAPTER, true, 1, values({{"p4", {6}}})},
 		Sound{"FxSimpleScale", BUNDLE_AEFXSIMPLESCALEADAPTER, true, 1, values({{"p1", {0.6}}})},
 		Sound{"FxTimeCodeFilter", BUNDLE_AEFXTIMECODEFILTERADAPTER, true, 1, values({{"p3", {12}}})}),
-	[](const auto& info) { return info.param.name; });
+	[](const auto& tested) { return tested.param.name; });
 
 TEST_P(AegripAdapterPort, IsSound)
 {

@@ -89,7 +89,8 @@ public:
 		const RectI& bounds = text.desc.bounds;
 		const Point2D center = frame.value(center_);
 		const int left = static_cast<int>(std::lround(center.x - bounds.width() / 2.0));
-		const int top = static_cast<int>(std::lround(center.y - bounds.height() / 2.0));
+		// A half goes up, as it does where a host counts its rows from the bottom.
+		const int top = static_cast<int>(std::ceil(center.y - bounds.height() / 2.0 - 0.5));
 		return frame.forEachPixel(kInput, [&](const PixelF& in, int x, int y) {
 			const int column = x - left;
 			const int row = bounds.height() - 1 - (y - top);

@@ -37,7 +37,7 @@ The nine bundles in `Native` pass their mini host tests. In DaVinci Resolve 21.1
 
 ## The ports of AEGrip-Examples
 
-All 54 effects have both versions. They pass the mini host's tests on the Mac, on the CPU, Metal, and OpenCL. No live host has run them, and the CUDA files of `AEGrip/Adobe/InvertProcAmp` are not made yet.
+All 54 effects have both versions. They pass the mini host's tests on the Mac, on the CPU, Metal, and OpenCL, and on Linux. No live host has run them, and the CUDA files of `AEGrip/Adobe/InvertProcAmp` are not made yet.
 
 The tests compare the two versions at 8, 16, and 32 bits, whole and in tiles, at full and half resolution. They agree within the rounding of the depth, or 0.0002 on a GPU. The exceptions:
 

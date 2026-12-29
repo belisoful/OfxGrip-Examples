@@ -190,13 +190,13 @@ private:
 	std::map<GpuApi, int> frames_;
 };
 
-/*! Expects a float frame a test asked of CUDA to come from it, on a machine whose driver takes the
+/*! Expects a frame a test asked of CUDA to come from it, on a machine whose driver takes the
     kernels' PTX. Without this check a kernel with a missing or refused PTX would pass on the CPU.
     An effect without a kernel renders on the CPU there too. */
 inline void expectCuda(const RenderRequest& request, const RenderResult& result, bool rendersOnGpu = true)
 {
 	static const bool card = cuda::CudaDriver::system() != nullptr && cuda::CudaDriver::system()->version() >= 12080 && CudaDevice::systemDefault() != nullptr;
-	if (card && request.gpu == GpuApi::Cuda && request.depth == BitDepth::Float && !result.wasIdentity) {
+	if (card && request.gpu == GpuApi::Cuda && !result.wasIdentity) {
 		EXPECT_EQ(result.gpu, rendersOnGpu ? GpuApi::Cuda : GpuApi::None);
 	}
 }

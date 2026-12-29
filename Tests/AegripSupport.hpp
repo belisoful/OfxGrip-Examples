@@ -194,7 +194,7 @@ inline void expectSoundExample(const char* bundle, bool rendersOnGpu = false, co
 	onEveryPath(depths, [&](const RenderRequest& request) {
 		RenderResult result = sample.render(request);
 		count.add(result);
-		expectCuda(request, result);
+		expectCuda(request, result, rendersOnGpu);
 		ASSERT_FALSE(result.wasIdentity);
 		EXPECT_LT(differenceFrom(exact.at(request.renderScale.x), result), std::max(tolerance(request.depth) * (request.depth == BitDepth::Float ? 1 : steepness), result.gpu == GpuApi::None ? 0.0f : 2e-4f));
 		if (result.gpu != GpuApi::None) {
@@ -210,8 +210,6 @@ inline void expectSoundExample(const char* bundle, bool rendersOnGpu = false, co
 #if defined(__APPLE__)
 	EXPECT_EQ(count.on(GpuApi::Metal) > 0, rendersOnGpu);
 	EXPECT_EQ(count.on(GpuApi::OpenCL) > 0, rendersOnGpu);
-#else
-	static_cast<void>(rendersOnGpu);
 #endif
 
 	const RenderResult& full = exact.at(1.0);

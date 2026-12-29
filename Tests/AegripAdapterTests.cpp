@@ -109,7 +109,7 @@ void expectSame(const Version& adapter, const Version& direct, const Comparison&
 		ASSERT_TRUE(second.ok());
 		const float gpu = first.gpu == GpuApi::None && second.gpu == GpuApi::None ? 0.0f : 2e-4f;
 		EXPECT_LE(difference(first, second), std::max(tolerance(request.depth) * how.steepness, gpu) + how.allowed) << worstPlace(first, second);
-		expectCuda(request, first);
+		expectCuda(request, first, how.gpu);
 		count.add(first);
 	});
 #if defined(__APPLE__)

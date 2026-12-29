@@ -37,7 +37,7 @@ The nine bundles in `Native` pass their mini host tests. In DaVinci Resolve 21.1
 
 ## The ports of AEGrip-Examples
 
-All 54 effects have both versions. They pass the mini host's tests on the Mac, on the CPU, Metal, and OpenCL, and on Linux. They ran in Resolve on the Mac (see below). The CUDA files of `AEGrip/Adobe/InvertProcAmp` are not made yet, and no NVIDIA card has run them.
+All 54 effects have both versions. They pass the mini host's tests on the Mac, on the CPU, Metal, and OpenCL, and on Linux. They ran in Resolve on the Mac (see below). On Windows with an NVIDIA RTX 5070 Ti (2026-12-29) all 201 tests pass, with OpenCL and without it. Every effect with a kernel renders its float frames on the card there, `InvertProcAmp` with its new `ProcAmpKernel.ptx` too, and an effect without a kernel renders on the CPU.
 
 The tests compare the two versions at 8, 16, and 32 bits, whole and in tiles, at full and half resolution. They agree within the rounding of the depth, or 0.0002 on a GPU. The exceptions:
 

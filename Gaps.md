@@ -66,6 +66,8 @@ What the ports showed OfxGrip to lack. A gap closes when OfxGrip has the feature
 | 60 | The adapter skipped the rules that hide controls when the host refused another change of the panel, such as new names in a menu | Supervisor | Filled: each part of the panel is updated by itself, and a problem that stays is logged once |
 | 61 | The switch that shows a control in the viewer had no name of its own: "Show Control" | FxSimpleColorCorrector | Filled: "Show Hue/Saturation Control", also in a translated panel |
 | 62 | A simulation started at time zero, although a clip can start hours later | Snow | Filled: `SpaceStage::sourceStart`, and `startSimulationAtSource` for an engine of the effect's own |
+| 63 | Resolve replaces the text of an error message with its own, so a failed Track showed no reason on the Edit page | Follow, live in Resolve on Windows | Filled: OfxGrip sends an error text as a plain message there |
+| 64 | Resolve gave a generator an 8-bit output, although the effect lists 32-bit float | Fx3DBox, live in Resolve | Filled: a generator states its deepest depth there |
 
 ## Not in OpenFX
 

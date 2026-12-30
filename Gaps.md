@@ -68,6 +68,7 @@ What the ports showed OfxGrip to lack. A gap closes when OfxGrip has the feature
 | 62 | A simulation started at time zero, although a clip can start hours later | Snow | Filled: `SpaceStage::sourceStart`, and `startSimulationAtSource` for an engine of the effect's own |
 | 63 | Resolve replaces the text of an error message with its own, so a failed Track showed no reason on the Edit page | Follow, live in Resolve on Windows | Filled: OfxGrip sends an error text as a plain message there |
 | 64 | Resolve gave a generator an 8-bit output, although the effect lists 32-bit float | Fx3DBox, live in Resolve | Filled: a generator states its deepest depth there |
+| 65 | On Resolve's Edit page an effect that asked for the current time got 0, so the direct version of HistoGrid measured the clip's first frame | HistoGrid, live in Resolve on Windows | Filled: `currentTime` gives the time of the last change there |
 
 ## Not in OpenFX
 

@@ -63,6 +63,7 @@ The run of 2026-12-29 used DaVinci Resolve 21.1.1 free on the Mac, on the Fusion
 - **Title**: the text takes umlauts, "Fade In and Out" writes its four keys, and "Remove Fade" takes them back.
 - **Preset browser**: Grade's opens with its pictures, categories, and search. A chosen preset draws at once.
 - **Panel**: Supervisor hides its advanced controls in both versions (gap 60). In the adapter version the flavors keep the declared names, because Resolve keeps a menu's first entries.
+- **Half-float sources** (2026-12-29): all 79 clips match the mini host within 0.0016 with a Background of 16-bit float. Before that, Convolutrix (Adapter) was wrong along an edge. The adapter offered half floats, and six ports took them for an integer depth and cut values off at 0 and 1: Convolutrix, Paramarama, Skeleton, Portable, SmartyPants, and Noise. The adapter now offers only the depths After Effects has.
 - **Not checked on the Mac**: these ports on the Edit and Color pages. [On Windows](#in-resolve-on-windows) the Color page was tried.
 
 ## In Resolve

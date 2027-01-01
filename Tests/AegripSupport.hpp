@@ -209,7 +209,7 @@ inline void expectSoundExample(const char* bundle, bool rendersOnGpu = false, co
 	});
 #if defined(__APPLE__)
 	EXPECT_EQ(count.on(GpuApi::Metal) > 0, rendersOnGpu);
-	EXPECT_EQ(count.on(GpuApi::OpenCL) > 0, rendersOnGpu);
+	EXPECT_EQ(count.on(GpuApi::OpenCL) > 0, rendersOnGpu && hasOpenCL());
 #endif
 
 	const RenderResult& full = exact.at(1.0);

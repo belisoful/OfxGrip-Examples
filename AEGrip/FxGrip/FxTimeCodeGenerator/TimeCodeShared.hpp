@@ -74,8 +74,13 @@ inline KernelRun runOf(const RenderFrame& frame, const TextParams& params, const
 	const auto high = [](const PixelRect& r) { return Value(Point2D{static_cast<double>(r.right), static_cast<double>(r.top)}); };
 	const RGB background = frame.value(params.background);
 	KernelRun run;
-	run.inputs = {{"backgroundColor", Value(RGBA{background.r, background.g, background.b, frame.value(params.backgroundOpacity) / 100})},
-	              {"showsWell", Value(!at.source.empty() && !at.well.empty())}, {"sourceLow", low(at.source)}, {"sourceHigh", high(at.source)}, {"wellLow", low(at.well)}, {"wellHigh", high(at.well)}};
+	// One by one, because GCC 13 warns of a list with this many values in an optimized build.
+	run.inputs.emplace_back("backgroundColor", Value(RGBA{background.r, background.g, background.b, frame.value(params.backgroundOpacity) / 100}));
+	run.inputs.emplace_back("showsWell", Value(!at.source.empty() && !at.well.empty()));
+	run.inputs.emplace_back("sourceLow", low(at.source));
+	run.inputs.emplace_back("sourceHigh", high(at.source));
+	run.inputs.emplace_back("wellLow", low(at.well));
+	run.inputs.emplace_back("wellHigh", high(at.well));
 	if (const std::shared_ptr<const ImageBuffer>& image = frame.kept<DrawnText>().image) {
 		run.pictures = {{"text", image}};
 		run.placements = {{"text", frame.value(params.location), 1}};

@@ -3,6 +3,7 @@
 // Opens a port's bundle in OfxGrip's mini host, and compares two ports of one example.
 #pragma once
 
+#include <ofxgrip/gpu/OpenCLBackend.hpp>
 #include <ofxgrip/minihost/BundleLoader.hpp>
 #include <ofxgrip/minihost/CudaDevice.hpp>
 #include <ofxgrip/minihost/MiniHost.hpp>
@@ -200,6 +201,33 @@ inline void expectCuda(const RenderRequest& request, const RenderResult& result,
 		EXPECT_EQ(result.gpu, rendersOnGpu ? GpuApi::Cuda : GpuApi::None);
 	}
 }
+
+/*! The font family a menu shows. The effects ask for Menlo, and start with another font where the system
+    lacks it. */
+inline std::string shownFont(Instance& instance, const char* menu)
+{
+	auto* param = instance.param(menu);
+	return param->props().getStrings(kOfxParamPropChoiceOption).at(static_cast<std::size_t>(param->numericValueAt(0).at(0)));
+}
+
+/*! Picks a font family as the user does. */
+inline void pickFont(Instance& instance, const char* menu, const std::string& family)
+{
+	const std::vector<std::string> families = instance.param(menu)->props().getStrings(kOfxParamPropChoiceOption);
+	const auto found = std::find(families.begin(), families.end(), family);
+	ASSERT_NE(found, families.end()) << family;
+	instance.setParam(menu, {static_cast<double>(found - families.begin())});
+	EXPECT_EQ(instance.instanceChanged(menu), kOfxStatOK);
+}
+
+#if defined(__APPLE__)
+/*! Whether this Mac has an OpenCL device. A virtual one, such as GitHub's, has none. */
+inline bool hasOpenCL()
+{
+	static const bool device = opencl::OpenCLContext::systemDefault() != nullptr;
+	return device;
+}
+#endif
 
 /*! Renders one request on both ports, and expects the same pixels from the same API. */
 inline RenderResult sameOnBoth(const Port& adapter, const Port& native, const RenderRequest& request, ApiCount& count)

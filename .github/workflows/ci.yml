@@ -3,10 +3,11 @@ name: CI
 # Builds every example against the newest OfxGrip, and runs the tests in OfxGrip's mini host.
 #
 # A green run does not say that everything works. It covers:
-#   macOS    CPU, and Metal and OpenCL on the runner's virtual GPU
+#   macOS    CPU, and Metal on the runner's virtual GPU, which has no OpenCL
 #   Linux    CPU, and OpenCL on pocl, which runs on the CPU
 #   Windows  CPU only
 # It leaves out:
+#   - OpenCL on a Mac.
 #   - CUDA, and every real NVIDIA, AMD, or Intel GPU. A request for CUDA renders on the CPU here.
 #   - Real hosts, such as DaVinci Resolve. Results.md says what was tried in them.
 #   - The kernels' sources. The build uses the checked-in files that slangc and nvcc made, and
@@ -39,7 +40,7 @@ jobs:
       matrix:
         include:
           # GitHub has few Macs, so there is one Mac job.
-          - {name: macOS arm64, os: macos-26, type: Debug, frames: metal opencl}
+          - {name: macOS arm64, os: macos-26, type: Debug, frames: metal}
           # GCC warns of more in an optimized build.
           - {name: Linux x86_64 (Debug), os: ubuntu-24.04, type: Debug, frames: opencl}
           - {name: Linux x86_64 (Release), os: ubuntu-24.04, type: Release, frames: opencl}

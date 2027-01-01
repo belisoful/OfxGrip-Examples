@@ -449,7 +449,7 @@ TEST(FxDynamicRegistration, TheSecondEffectOfTheBundleScalesAboutTheCenter)
 				EXPECT_EQ(results[p].gpu, results[0].gpu);
 				expectCuda(request, results[p]);
 #if defined(__APPLE__)
-				if (request.gpu != GpuApi::Cuda) {
+				if (request.gpu != GpuApi::Cuda && (request.gpu != GpuApi::OpenCL || hasOpenCL())) {
 					EXPECT_EQ(results[p].gpu, request.gpu);
 				}
 #endif
@@ -528,9 +528,9 @@ namespace {
 constexpr double kFontSize = 8;
 
 /*! A time code as the kernel gets it. */
-std::optional<ImageBuffer> letters(const std::string& timeCode)
+std::optional<ImageBuffer> letters(const Port& port, const std::string& timeCode)
 {
-	return textImage(timeCode, {.family = "Menlo", .size = kFontSize, .color = {1, 0.5, 0.25, 1}}, 0);
+	return textImage(timeCode, {.family = shownFont(*port.operator->(), "font"), .size = kFontSize, .color = {1, 0.5, 0.25, 1}}, 0);
 }
 
 /*! The parameters of a time code whose box starts on a whole pixel. */
@@ -608,12 +608,12 @@ TEST(FxTimeCodeGenerator, EveryEffectTellsTheHostThatItsTextChanges)
 
 TEST(FxTimeCodeGenerator, TheGeneratorDrawsTheBoxOfTheTimelinesTimeCode)
 {
-	const std::optional<ImageBuffer> text = letters("00:00:01:06");
+	const Port adapter(BUNDLE_FXTIMECODEGENERATORADAPTER, kOfxImageEffectContextGenerator, project());
+	const Port native(BUNDLE_FXTIMECODEGENERATORNATIVE, kOfxImageEffectContextGenerator, project());
+	const std::optional<ImageBuffer> text = letters(native, "00:00:01:06");
 	if (!text) {
 		GTEST_SKIP() << "This system has no text renderer";
 	}
-	const Port adapter(BUNDLE_FXTIMECODEGENERATORADAPTER, kOfxImageEffectContextGenerator, project());
-	const Port native(BUNDLE_FXTIMECODEGENERATORNATIVE, kOfxImageEffectContextGenerator, project());
 	EXPECT_EQ(sharedControls(adapter), sharedControls(native));
 	EXPECT_EQ(native->param("location")->numericValueAt(0), (std::vector<double>{32, 16}));
 	RectI box;
@@ -650,7 +650,7 @@ TEST(FxTimeCodeGenerator, TheFilterCountsTheFootageAtTheRateTheUserPicks)
 	const std::pair<int, const char*> rates[] = {{3, "00:00:01;07"}, {2, "00:00:01:06"}, {11, "00:00:01:030"}};
 	for (const auto& [rate, timeCode] : rates) {
 		SCOPED_TRACE(timeCode);
-		const std::optional<ImageBuffer> text = letters(timeCode);
+		const std::optional<ImageBuffer> text = letters(native, timeCode);
 		if (!text) {
 			GTEST_SKIP() << "This system has no text renderer";
 		}

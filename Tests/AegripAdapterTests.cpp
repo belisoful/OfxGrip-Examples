@@ -114,7 +114,7 @@ void expectSame(const Version& adapter, const Version& direct, const Comparison&
 	});
 #if defined(__APPLE__)
 	EXPECT_EQ(count.on(GpuApi::Metal) > 0, how.gpu);
-	EXPECT_EQ(count.on(GpuApi::OpenCL) > 0, how.gpu);
+	EXPECT_EQ(count.on(GpuApi::OpenCL) > 0, how.gpu && hasOpenCL());
 #endif
 }
 
@@ -457,10 +457,16 @@ TEST(AegripAdapterDraws, FxTimeCodes)
 {
 	const std::vector<double> place{32, 20};
 	const Comparison how{.gpu = true, .time = 30};
-	expectSame({BUNDLE_AEFXTIMECODEGENERATORADAPTER, values({{"p3", {12}}, {"p4", place}})}, {BUNDLE_FXTIMECODEGENERATORNATIVE, values({{"fontSize", {12}}, {"location", place}}), {}, kOfxImageEffectContextGenerator}, how);
-	expectSame({BUNDLE_AEFXTIMECODEFILTERADAPTER, values({{"p3", {12}}, {"p4", place}})}, {BUNDLE_FXTIMECODEGENERATORNATIVE, values({{"fontSize", {12}}, {"location", place}}), {{"Source", still(gradient)}}, kOfxImageEffectContextFilter, 1}, how);
+	// Where the system lacks Menlo, each version starts with another font.
+	const auto text = [&place](Instance& effect) {
+		const Port direct(BUNDLE_FXTIMECODEGENERATORNATIVE, kOfxImageEffectContextGenerator, project());
+		pickFont(effect, "p1", shownFont(*direct.operator->(), "font"));
+		values({{"p3", {12}}, {"p4", place}})(effect);
+	};
+	expectSame({BUNDLE_AEFXTIMECODEGENERATORADAPTER, text}, {BUNDLE_FXTIMECODEGENERATORNATIVE, values({{"fontSize", {12}}, {"location", place}}), {}, kOfxImageEffectContextGenerator}, how);
+	expectSame({BUNDLE_AEFXTIMECODEFILTERADAPTER, text}, {BUNDLE_FXTIMECODEGENERATORNATIVE, values({{"fontSize", {12}}, {"location", place}}), {{"Source", still(gradient)}}, kOfxImageEffectContextFilter, 1}, how);
 	const auto inputs = [](const char* well) { return std::vector<std::pair<const char*, Moving>>{{"Source", still(gradient)}, {well, still(opaque)}}; };
-	expectSame({BUNDLE_AEFXTIMECODEIMAGEWELLADAPTER, values({{"p3", {12}}, {"p4", place}}), inputs("p7")}, {BUNDLE_FXTIMECODEGENERATORNATIVE, values({{"fontSize", {12}}, {"location", place}}), inputs("well"), kOfxImageEffectContextFilter, 2}, how);
+	expectSame({BUNDLE_AEFXTIMECODEIMAGEWELLADAPTER, text, inputs("p7")}, {BUNDLE_FXTIMECODEGENERATORNATIVE, values({{"fontSize", {12}}, {"location", place}}), inputs("well"), kOfxImageEffectContextFilter, 2}, how);
 }
 
 // ---- what the effects do beside a frame ------------------------------------------------------------

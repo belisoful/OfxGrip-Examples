@@ -1,0 +1,98 @@
+name: CI
+
+# Builds every example against the newest OfxGrip, and runs the tests in OfxGrip's mini host.
+#
+# A green run does not say that everything works. It covers:
+#   macOS    CPU, and Metal and OpenCL on the runner's virtual GPU
+#   Linux    CPU, and OpenCL on pocl, which runs on the CPU
+#   Windows  CPU only
+# It leaves out:
+#   - CUDA, and every real NVIDIA, AMD, or Intel GPU. A request for CUDA renders on the CPU here.
+#   - Real hosts, such as DaVinci Resolve. Results.md says what was tried in them.
+#   - The kernels' sources. The build uses the checked-in files that slangc and nvcc made, and
+#     nothing here checks that they match their .slang.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # GitHub has few Macs, so there is one Mac job.
+          - {name: macOS arm64, os: macos-26, type: Debug, frames: metal opencl}
+          # GCC warns of more in an optimized build.
+          - {name: Linux x86_64 (Debug), os: ubuntu-24.04, type: Debug, frames: opencl}
+          - {name: Linux x86_64 (Release), os: ubuntu-24.04, type: Release, frames: opencl}
+          - {name: Windows x64, os: windows-2025, type: Debug}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: OfxGrip-Examples
+      - uses: actions/checkout@v7
+        with:
+          repository: belisoful/OfxGrip
+          ref: main
+          path: OfxGrip
+      - name: Show the commit of OfxGrip
+        run: git -C OfxGrip log -1 --format='%H %s'
+      - name: Install tools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja
+      - name: Install tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libvulkan-dev mesa-vulkan-drivers ocl-icd-opencl-dev pocl-opencl-icd libgl1
+      - name: Visual Studio developer environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Install tools (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ninja -y
+      - name: Configure
+        run: cmake -S OfxGrip-Examples -B build -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.type }}
+      - name: Build
+        run: cmake --build build -- -k 0
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      # A test renders on the CPU where it finds no GPU, and passes. So look at the counts it prints.
+      - name: Check which APIs rendered
+        run: |
+          log=build/Testing/Temporary/LastTest.log
+          for api in cpu metal opencl cuda; do
+            echo "$api: $(grep '^frames:' "$log" | grep -c " $api [1-9]" || true) tests"
+          done
+          for api in ${{ matrix.frames }}; do
+            grep '^frames:' "$log" | grep -q " $api [1-9]" || { echo "No test rendered on $api"; exit 1; }
+          done
+      - name: Validate bundles
+        run: python3 OfxGrip/scripts/validate-bundle.py build/{Native,FxGrip,AEGrip,Resolve,Features}
+      - name: Upload test logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ctest-${{ matrix.os }}-${{ matrix.type }}
+          path: build/Testing
+          retention-days: 14
